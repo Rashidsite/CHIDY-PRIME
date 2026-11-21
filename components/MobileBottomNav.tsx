@@ -101,14 +101,27 @@ export default function MobileBottomNav() {
 
                 {/* Badge Indicator */}
                 {bottomNav.show_badge && item.badge && (
-                  <span className="absolute -top-1.5 -right-2 px-1.5 py-0.2 rounded-full text-[8px] font-black uppercase tracking-wider bg-blue-600 text-white shadow-sm ring-1 ring-slate-950">
-                    {item.badge}
-                  </span>
+                  (item.icon === 'MessageCircle' || item.id === 'nav-chat' || item.label.toLowerCase().includes('msaada')) ? (
+                    <span className="absolute -top-2 -right-3 px-1.5 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider bg-emerald-950/95 text-emerald-300 border border-emerald-500/80 shadow-[0_0_10px_rgba(16,185,129,0.5)] flex items-center gap-1 ring-1 ring-slate-950 z-10">
+                      <span className="relative flex h-1.5 w-1.5 shrink-0">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-80" />
+                        <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
+                      </span>
+                      <span>{item.badge}</span>
+                    </span>
+                  ) : (
+                    <span className="absolute -top-1.5 -right-2 px-1.5 py-0.2 rounded-full text-[8px] font-black uppercase tracking-wider bg-blue-600 text-white shadow-sm ring-1 ring-slate-950 z-10">
+                      {item.badge}
+                    </span>
+                  )
                 )}
 
-                {/* Live Pulse Indicator if item label is Msaada or WhatsApp */}
-                {animations.glowing_radar && (item.icon === 'MessageCircle' || item.id === 'nav-chat') && (
-                  <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                {/* Dedicated Visible Online Status Indicator on Icon (Bottom-Right corner, WhatsApp/Discord style) */}
+                {(item.icon === 'MessageCircle' || item.id === 'nav-chat' || item.label.toLowerCase().includes('msaada')) && (
+                  <span className="absolute -bottom-0.5 -right-0.5 flex h-2.5 w-2.5 z-10" title="Tupo Online">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-80" />
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 ring-2 ring-slate-950 shadow-[0_0_10px_#10b981]" />
+                  </span>
                 )}
               </div>
 

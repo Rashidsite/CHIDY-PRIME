@@ -88,48 +88,62 @@ const CategoryRow = React.memo(function CategoryRow({
       className="w-full space-y-3.5 transform-gpu"
       style={{ contentVisibility: 'auto', containIntrinsicSize: '0 340px' }}
     >
-      {/* Category Header Bar */}
-      <div className="flex items-center justify-between px-3 py-2 sm:p-4 bg-slate-900/95 border border-slate-800 rounded-2xl shadow-md">
+      {/* Category Header Bar (Ultra-Premium Gaming Shelf) */}
+      <div className="relative overflow-hidden flex items-center justify-between px-3.5 py-2.5 sm:px-5 sm:py-3.5 bg-gradient-to-r from-slate-950 via-[#0a1228] to-slate-950/95 border border-blue-500/35 hover:border-blue-400/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl transition-all duration-300 before:absolute before:left-0 before:top-2.5 before:bottom-2.5 before:w-1.5 before:bg-gradient-to-b before:from-blue-400 before:via-cyan-400 before:to-indigo-500 before:rounded-r-full before:shadow-[0_0_12px_#38bdf8]">
+        {/* Ambient Subtle Radial Glow */}
+        <div className="absolute -left-10 -top-10 w-40 h-40 bg-blue-500/15 rounded-full blur-2xl pointer-events-none" />
+
         {/* Left: Icon + Title + Count */}
-        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <div className="relative z-10 flex items-center gap-3 sm:gap-3.5 min-w-0 pl-1">
           <div
-            className={`w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 shadow-sm ${
-              isSquad ? 'bg-gradient-to-tr from-blue-600 to-indigo-600' : 'bg-blue-600'
+            className={`relative w-9 h-9 sm:w-11 sm:h-11 rounded-xl p-[1.5px] shadow-[0_0_16px_rgba(37,99,235,0.5)] shrink-0 flex items-center justify-center ${
+              isSquad 
+                ? 'bg-gradient-to-br from-amber-400 via-yellow-500 to-indigo-600' 
+                : 'bg-gradient-to-br from-blue-400 via-indigo-500 to-cyan-400'
             }`}
           >
-            {isSquad ? <Trophy className="w-4 h-4 sm:w-5 sm:h-5 text-white" /> : <Gamepad2 className="w-4 h-4 sm:w-5 sm:h-5 text-white" />}
+            <div className="w-full h-full rounded-[10px] bg-slate-950/90 flex items-center justify-center backdrop-blur-sm">
+              {isSquad ? (
+                <Trophy className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 drop-shadow-[0_0_6px_rgba(251,191,36,0.8)]" />
+              ) : (
+                <Gamepad2 className="w-4 h-4 sm:w-5 sm:h-5 text-cyan-300 drop-shadow-[0_0_6px_rgba(34,211,238,0.8)]" />
+              )}
+            </div>
           </div>
           <div className="min-w-0">
-            <h2 className="text-xs sm:text-base font-black text-white tracking-tight uppercase leading-snug truncate">
+            <h2 className="text-xs sm:text-base font-black text-white tracking-wider uppercase leading-snug truncate drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
               {catName}
             </h2>
-            <p className="text-[10px] sm:text-xs text-blue-400 font-bold mt-0.5 truncate">
-              {category.description ||
-                `${totalCount} ${
-                  isSquad
-                    ? totalCount === 1
-                      ? 'Kikosi Kinapatikana'
-                      : 'Vikosi Vinapatikana'
-                    : totalCount === 1
-                    ? 'Mchezo Unapatikana'
-                    : 'Michezo Inapatikana'
-                }`}
-            </p>
+            <div className="flex items-center gap-1.5 mt-0.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse shrink-0" />
+              <p className="text-[10px] sm:text-xs text-cyan-300/90 font-bold truncate">
+                {category.description ||
+                  `${totalCount} ${
+                    isSquad
+                      ? totalCount === 1
+                        ? 'Kikosi Kinapatikana'
+                        : 'Vikosi Vinapatikana'
+                      : totalCount === 1
+                      ? 'Mchezo Unapatikana'
+                      : 'Michezo Inapatikana'
+                  }`}
+              </p>
+            </div>
           </div>
         </div>
 
         {/* Right: "Angalia Zote" button + Arrows */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="relative z-10 flex items-center gap-2 sm:gap-2.5 shrink-0">
           <button
             onClick={() => onSelectCategory?.(catName)}
-            className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-xs font-black uppercase tracking-wider bg-blue-600/15 hover:bg-blue-600 text-blue-400 hover:text-white border border-blue-500/30 hover:border-blue-500 transition-colors flex items-center gap-1.5 shadow-sm active:scale-95 cursor-pointer touch-manipulation"
+            className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-xs font-black uppercase tracking-wider bg-gradient-to-r from-blue-600/30 via-indigo-600/25 to-blue-600/30 hover:from-blue-600 hover:to-indigo-600 text-cyan-300 hover:text-white border border-cyan-500/40 hover:border-cyan-300 shadow-[0_0_12px_rgba(6,182,212,0.18)] hover:shadow-[0_0_20px_rgba(59,130,246,0.5)] transition-all flex items-center gap-2 active:scale-95 cursor-pointer touch-manipulation group"
             title={`Angalia michezo yote ya ${catName}`}
           >
             <span>Angalia Zote</span>
-            <span className="px-1.5 py-0.5 rounded-full bg-blue-500/20 text-[9px] sm:text-[10px] font-bold">
+            <span className="px-2 py-0.5 rounded-full bg-cyan-500/20 group-hover:bg-white/20 text-cyan-200 group-hover:text-white text-[9px] sm:text-[10px] font-black border border-cyan-400/30 transition-colors">
               {totalCount}
             </span>
-            <ChevronRight className="w-3.5 h-3.5" />
+            <ChevronRight className="w-3.5 h-3.5 text-cyan-400 group-hover:text-white group-hover:translate-x-0.5 transition-transform" />
           </button>
 
           {/* Navigation Arrows for desktop */}
@@ -137,10 +151,10 @@ const CategoryRow = React.memo(function CategoryRow({
             <button
               onClick={() => scroll('left')}
               disabled={!canScrollLeft}
-              className={`w-8 h-8 rounded-full border border-slate-700 bg-slate-800 flex items-center justify-center transition-opacity shadow-sm ${
+              className={`w-8 h-8 rounded-xl border flex items-center justify-center transition-all shadow-md ${
                 canScrollLeft
-                  ? 'text-blue-400 hover:bg-blue-600 hover:text-white cursor-pointer active:scale-90'
-                  : 'text-slate-600 opacity-20 pointer-events-none cursor-not-allowed'
+                  ? 'border-slate-700/80 hover:border-cyan-400/70 bg-slate-900/90 hover:bg-cyan-500/20 text-cyan-400 hover:text-cyan-200 cursor-pointer active:scale-90'
+                  : 'border-slate-800 bg-slate-950 text-slate-700 opacity-20 pointer-events-none cursor-not-allowed'
               }`}
               aria-label="Scroll left"
             >
@@ -149,10 +163,10 @@ const CategoryRow = React.memo(function CategoryRow({
             <button
               onClick={() => scroll('right')}
               disabled={!canScrollRight}
-              className={`w-8 h-8 rounded-full border border-slate-700 bg-slate-800 flex items-center justify-center transition-opacity shadow-sm ${
+              className={`w-8 h-8 rounded-xl border flex items-center justify-center transition-all shadow-md ${
                 canScrollRight
-                  ? 'text-blue-400 hover:bg-blue-600 hover:text-white cursor-pointer active:scale-90'
-                  : 'text-slate-600 opacity-20 pointer-events-none cursor-not-allowed'
+                  ? 'border-slate-700/80 hover:border-cyan-400/70 bg-slate-900/90 hover:bg-cyan-500/20 text-cyan-400 hover:text-cyan-200 cursor-pointer active:scale-90'
+                  : 'border-slate-800 bg-slate-950 text-slate-700 opacity-20 pointer-events-none cursor-not-allowed'
               }`}
               aria-label="Scroll right"
             >

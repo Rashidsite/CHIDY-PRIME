@@ -1047,35 +1047,43 @@ export default function FrontHubPage() {
           trendingConfig.enabled && trendingGames.length > 0 && (
             <section className="w-full space-y-4 sm:space-y-6">
               <div 
-                className="flex items-center justify-between px-3 py-2 sm:p-4 border border-slate-800/90 rounded-2xl bg-slate-900/90 shadow-md"
+                className="relative overflow-hidden flex items-center justify-between px-3.5 py-2.5 sm:px-5 sm:py-3.5 bg-gradient-to-r from-slate-950 via-[#190d07] to-slate-950/95 border border-orange-500/35 hover:border-orange-400/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl transition-all duration-300 before:absolute before:left-0 before:top-2.5 before:bottom-2.5 before:w-1.5 before:bg-gradient-to-b before:from-amber-400 before:via-orange-500 before:to-red-500 before:rounded-r-full before:shadow-[0_0_12px_#f97316]"
               >
-                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                {/* Ambient Subtle Radial Glow */}
+                <div className="absolute -left-10 -top-10 w-40 h-40 bg-orange-500/15 rounded-full blur-2xl pointer-events-none" />
+
+                <div className="relative z-10 flex items-center gap-3 sm:gap-3.5 min-w-0 pl-1">
                   <div 
-                    className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center shadow-sm shrink-0"
+                    className="relative w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-red-600 p-[1.5px] shadow-[0_0_18px_rgba(249,115,22,0.5)] shrink-0 flex items-center justify-center"
                   >
-                    <Flame className="w-4 h-4 sm:w-5 sm:h-5 text-white fill-white animate-pulse" />
+                    <div className="w-full h-full rounded-[10px] bg-slate-950/90 flex items-center justify-center backdrop-blur-sm">
+                      <Flame className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 fill-amber-400 animate-pulse drop-shadow-[0_0_8px_rgba(251,191,36,0.8)]" />
+                    </div>
                   </div>
                   <div className="min-w-0">
                     <h2 
-                      className="text-xs sm:text-base font-black text-white tracking-tight uppercase leading-snug truncate"
+                      className="text-xs sm:text-base font-black text-white tracking-wider uppercase leading-snug truncate drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
                     >
                       {trendingConfig.title || '🔥 Hot & Trending Games'}
                     </h2>
-                    <p 
-                      className="text-[10px] sm:text-xs text-blue-400 font-bold mt-0.5 truncate"
-                    >
-                      {trendingConfig.subtitle || 'Michezo inayopendwa zaidi sasa hivi'}
-                    </p>
+                    <div className="flex items-center gap-1.5 mt-0.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse shrink-0" />
+                      <p 
+                        className="text-[10px] sm:text-xs text-orange-300/90 font-bold truncate"
+                      >
+                        {trendingConfig.subtitle || 'Michezo inayopendwa zaidi sasa hivi'}
+                      </p>
+                    </div>
                   </div>
                 </div>
-                <div className="hidden sm:flex items-center gap-1.5 shrink-0 ml-2">
+                <div className="relative z-10 hidden sm:flex items-center gap-1.5 shrink-0 ml-2">
                   <button
                     onClick={() => scrollCarousel('left')}
                     disabled={!canScrollLeft}
-                    className={`w-8 h-8 rounded-full border border-slate-700 bg-slate-800 flex items-center justify-center transition-all shadow-sm ${
+                    className={`w-8 h-8 rounded-xl border flex items-center justify-center transition-all shadow-md ${
                       canScrollLeft
-                        ? 'text-blue-400 hover:bg-blue-600 hover:text-white cursor-pointer active:scale-95'
-                        : 'text-slate-600 opacity-20 pointer-events-none cursor-not-allowed'
+                        ? 'border-slate-700/80 hover:border-orange-400/70 bg-slate-900/90 hover:bg-orange-500/20 text-orange-400 hover:text-orange-200 cursor-pointer active:scale-90'
+                        : 'border-slate-800 bg-slate-950 text-slate-700 opacity-20 pointer-events-none cursor-not-allowed'
                     }`}
                     aria-label="Scroll left"
                   >
@@ -1084,10 +1092,10 @@ export default function FrontHubPage() {
                   <button
                     onClick={() => scrollCarousel('right')}
                     disabled={!canScrollRight}
-                    className={`w-8 h-8 rounded-full border border-slate-700 bg-slate-800 flex items-center justify-center transition-all shadow-sm ${
+                    className={`w-8 h-8 rounded-xl border flex items-center justify-center transition-all shadow-md ${
                       canScrollRight
-                        ? 'text-blue-400 hover:bg-blue-600 hover:text-white cursor-pointer active:scale-95'
-                        : 'text-slate-600 opacity-20 pointer-events-none cursor-not-allowed'
+                        ? 'border-slate-700/80 hover:border-orange-400/70 bg-slate-900/90 hover:bg-orange-500/20 text-orange-400 hover:text-orange-200 cursor-pointer active:scale-90'
+                        : 'border-slate-800 bg-slate-950 text-slate-700 opacity-20 pointer-events-none cursor-not-allowed'
                     }`}
                     aria-label="Scroll right"
                   >
