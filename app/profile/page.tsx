@@ -38,6 +38,120 @@ export default function UserProfilePage() {
   const { installApp } = usePWA();
   const supabase = createClient();
 
+  const normalizePhoneParts = (raw: string) => {
+    const digits = (raw || '').replace(/\D/g, '');
+    if (!digits) return { clean: '', local: '', core: '' };
+    const clean = digits.startsWith('0')
+      ? '255' + digits.slice(1)
+      : digits.startsWith('255')
+        ? digits
+        : '255' + digits;
+    const local = clean.startsWith('255') ? '0' + clean.slice(3) : clean;
+    const core = clean.length >= 9 ? clean.slice(-9) : digits;
+    return { clean, local, core };
+  };
+
+  const fetchCombinedOrders = async (rawPhone: string, authUserId?: string) => {
+    const { clean, local, core } = normalizePhoneParts(rawPhone);
+    const merged: any[] = [];
+    const seenIds = new Set<string>();
+    const seenRefs = new Set<string>();
+
+    // 1. PRIMARY: Query payment_orders (main checkout table)
+    if (core) {
+      try {
+        const phoneFilters = [`phone_number.eq.${clean}`, `phone_number.eq.${local}`];
+        if (core.length >= 9) {
+          phoneFilters.push(`phone_number.ilike.%${core}%`);
+        }
+
+        const { data: poData, error: poErr } = await supabase
+          .from('payment_orders')
+          .select('*')
+          .or(phoneFilters.join(','))
+          .order('created_at', { ascending: false });
+
+        if (!poErr && poData && poData.length > 0) {
+          const postIds = [...new Set(poData.map((o: any) => o.post_id).filter(Boolean))];
+          const postsMap: Record<string, any> = {};
+          if (postIds.length > 0) {
+            const { data: postsData } = await supabase
+              .from('posts')
+              .select('id, title, price, image_url')
+              .in('id', postIds);
+            (postsData || []).forEach((p: any) => {
+              postsMap[String(p.id)] = p;
+            });
+          }
+
+          poData.forEach((o: any) => {
+            const post = o.post_id ? postsMap[String(o.post_id)] : null;
+            const orderRef = o.promo_used ? String(o.promo_used).split('|')[0] : '';
+            const idKey = String(o.id);
+            seenIds.add(idKey);
+            if (orderRef) seenRefs.add(orderRef);
+
+            merged.push({
+              ...o,
+              source: 'payment_orders',
+              order_number: orderRef || idKey,
+              game_id: o.post_id,
+              product_id: o.post_id,
+              game_title: post?.title || o.game_title || o.product_title || `Order #${idKey.slice(0, 8)}`,
+              product_title: post?.title || o.product_title || o.game_title || `Order #${idKey.slice(0, 8)}`,
+              visitor_phone: o.phone_number || clean || rawPhone,
+              amount: Number(o.amount) || Number(post?.price) || 0,
+              status: o.status || 'pending',
+            });
+          });
+        }
+      } catch (poErr) {
+        console.warn('payment_orders fetch notice:', poErr);
+      }
+    }
+
+    // 2. FALLBACK: Query legacy orders table and merge without duplicates
+    if (authUserId || core) {
+      try {
+        const filters: string[] = [];
+        if (authUserId) filters.push(`user_id.eq.${authUserId}`);
+        if (core) {
+          filters.push(`visitor_phone.eq.${clean}`, `visitor_phone.eq.${local}`, `phone_number.eq.${clean}`, `phone_number.eq.${local}`);
+          if (core.length >= 9) {
+            filters.push(`visitor_phone.ilike.%${core}%`, `phone_number.ilike.%${core}%`);
+          }
+        }
+
+        const { data: legacyOrders, error: legacyErr } = await supabase
+          .from('orders')
+          .select('*')
+          .or(filters.join(','))
+          .order('created_at', { ascending: false });
+
+        if (!legacyErr && legacyOrders && legacyOrders.length > 0) {
+          legacyOrders.forEach((o: any) => {
+            const idKey = String(o.id);
+            const refKey = o.order_number ? String(o.order_number) : '';
+            if (seenIds.has(idKey) || (refKey && seenRefs.has(refKey))) return;
+            seenIds.add(idKey);
+            if (refKey) seenRefs.add(refKey);
+            merged.push({
+              ...o,
+              source: 'orders',
+              amount: Number(o.amount) || Number(o.price) || 0,
+              status: o.status || 'pending',
+            });
+          });
+        }
+      } catch (legacyErr) {
+        console.warn('orders fallback fetch notice:', legacyErr);
+      }
+    }
+
+    merged.sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
+    return merged;
+  };
+
   const loadUserProfileAndVault = async () => {
     setLoading(true);
     try {
@@ -64,22 +178,8 @@ export default function UserProfilePage() {
         if (profile) setProfileData(profile);
 
         const userPhone = profile?.phone_number || authUser.phone || authUser.user_metadata?.phone || localPhone;
-        
-        let query = supabase
-          .from('orders')
-          .select('*')
-          .order('created_at', { ascending: false });
-
-        if (userPhone) {
-          query = query.or(`user_id.eq.${authUser.id},visitor_phone.eq.${userPhone}`);
-        } else {
-          query = query.eq('user_id', authUser.id);
-        }
-
-        const { data: userOrders } = await query;
-        if (userOrders && userOrders.length > 0) {
-          setOrders(userOrders);
-        }
+        const userOrders = await fetchCombinedOrders(userPhone, authUser.id);
+        setOrders(userOrders);
       } else if (localPhone) {
         // Logged in with phone local credentials
         setProfileData({
@@ -88,19 +188,8 @@ export default function UserProfilePage() {
           status: 'active',
         });
 
-        const digits = localPhone.replace(/\D/g, '');
-        const clean = digits.startsWith('0') ? '255' + digits.slice(1) : (digits.startsWith('255') ? digits : '255' + digits);
-        const local = clean.startsWith('255') ? '0' + clean.slice(3) : clean;
-
-        const { data: phoneOrders } = await supabase
-          .from('orders')
-          .select('*')
-          .or(`visitor_phone.eq.${clean},visitor_phone.eq.${local}`)
-          .order('created_at', { ascending: false });
-
-        if (phoneOrders) {
-          setOrders(phoneOrders);
-        }
+        const phoneOrders = await fetchCombinedOrders(localPhone);
+        setOrders(phoneOrders);
       } else {
         setUser(null);
         setProfileData(null);
@@ -121,8 +210,10 @@ export default function UserProfilePage() {
     };
 
     window.addEventListener('cpcg_auth_change', handleAuthEvent);
+    window.addEventListener('cpcg_order_unlocked', handleAuthEvent);
     return () => {
       window.removeEventListener('cpcg_auth_change', handleAuthEvent);
+      window.removeEventListener('cpcg_order_unlocked', handleAuthEvent);
     };
   }, []);
 
@@ -161,19 +252,8 @@ export default function UserProfilePage() {
 
     setSearchingPhone(true);
     try {
-      const digits = phoneQuery.replace(/\D/g, '');
-      const clean = digits.startsWith('0') ? '255' + digits.slice(1) : (digits.startsWith('255') ? digits : '255' + digits);
-      const local = clean.startsWith('255') ? '0' + clean.slice(3) : clean;
-
-      const { data: phoneOrders } = await supabase
-        .from('orders')
-        .select('*')
-        .or(`visitor_phone.eq.${clean},visitor_phone.eq.${local},phone_number.eq.${clean},phone_number.eq.${local}`)
-        .order('created_at', { ascending: false });
-
-      if (phoneOrders) {
-        setOrders(phoneOrders);
-      }
+      const foundOrders = await fetchCombinedOrders(phoneQuery.trim());
+      setOrders(foundOrders);
     } catch (err) {
       console.error('Phone lookup error:', err);
     } finally {
@@ -186,7 +266,7 @@ export default function UserProfilePage() {
   const displayPhone = profileData?.phone_number || user?.phone || user?.user_metadata?.phone || 'Bado Haujawekwa';
   const joinDate = user?.created_at ? formatDate(user.created_at) : 'Agosti 2026';
 
-  const completedOrders = orders.filter((o) => ['completed', 'approved'].includes(o.status?.toLowerCase()));
+  const completedOrders = orders.filter((o) => ['completed', 'approved', 'paid'].includes(o.status?.toLowerCase()));
   const pendingOrders = orders.filter((o) => o.status?.toLowerCase() === 'pending');
 
   return (
@@ -408,7 +488,7 @@ export default function UserProfilePage() {
                                   </span>
                                 ) : (
                                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-500/15 text-red-400 border border-red-500/30 font-black text-[10px] uppercase">
-                                    Failed
+                                    {order.status || 'Failed'}
                                   </span>
                                 )}
                               </td>
@@ -417,7 +497,13 @@ export default function UserProfilePage() {
                               <td className="py-4 px-5 text-right">
                                 {isApproved ? (
                                   <Link
-                                    href={`/download/${order.download_token || order.id}`}
+                                    href={
+                                      order.download_token
+                                        ? `/download/${order.download_token}`
+                                        : (order.post_id || order.game_id || order.product_id)
+                                          ? `/games/${order.post_id || order.game_id || order.product_id}`
+                                          : `/download/${order.id}`
+                                    }
                                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-black uppercase tracking-wider text-[11px] shadow-[0_0_12px_rgba(16,185,129,0.4)] transition-all"
                                   >
                                     <Download className="w-3.5 h-3.5 fill-black" />
