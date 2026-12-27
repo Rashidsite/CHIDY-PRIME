@@ -162,7 +162,8 @@ export default function GameSearchModal({
   const handleAction = (game: GameProduct, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     onClose();
-    if (onBuyNow) {
+    const isFree = Number(game.price || 0) <= 0;
+    if (onBuyNow && !isFree && !isUnlocked(game.id)) {
       onBuyNow(game);
     } else {
       const qParam = query.trim() ? encodeURIComponent(query.trim()) : 'open';

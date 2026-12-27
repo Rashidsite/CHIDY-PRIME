@@ -639,7 +639,8 @@ export default function GameDetailPage() {
   // ═══════════════════════════════════════════════════════════════════════════
   // ── STANDARD GAME DETAIL VIEW (PC/BUS MODS) ──
   // ═══════════════════════════════════════════════════════════════════════════
-  const isFree = game.price === 0;
+  const isFree = Number(game.price || 0) <= 0;
+  const hasAccess = isFree || isUnlocked(gameId);
   const allScreenshots = [game.cover_image, ...(game.screenshots || [])].filter(Boolean);
 
   return (
@@ -746,7 +747,7 @@ export default function GameDetailPage() {
                     BEI YA GAME
                   </span>
                   <span className="text-2xl sm:text-3xl font-black text-emerald-400">
-                    {isUnlocked(gameId) ? 'TAYARI IPO WAZI' : isFree ? 'BURE / FREE' : formatCurrency(game.price)}
+                    {isFree ? 'BURE / FREE' : isUnlocked(gameId) ? 'TAYARI IPO WAZI' : formatCurrency(game.price)}
                   </span>
                 </div>
 
@@ -756,8 +757,8 @@ export default function GameDetailPage() {
                 </span>
               </div>
 
-              {/* Primary Buy Button or Unlocked / Download Action */}
-              {isUnlocked(gameId) ? (
+              {/* Primary Buy Button or Unlocked / Free Download Action */}
+              {hasAccess ? (
                 <button
                   type="button"
                   onClick={() => {
@@ -769,7 +770,7 @@ export default function GameDetailPage() {
                   className="w-full min-h-[48px] py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-black uppercase tracking-wider text-center flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 transition-all cursor-pointer active:scale-[0.98]"
                 >
                   <Download className="w-4 h-4 text-white" />
-                  <span>DOWNLOAD GAME</span>
+                  <span>{isFree ? 'PAKUA BURE' : 'DOWNLOAD GAME'}</span>
                 </button>
               ) : (
                 <button
@@ -784,22 +785,22 @@ export default function GameDetailPage() {
                   className={`w-full min-h-[50px] py-3.5 px-6 text-sm sm:text-base font-black uppercase tracking-wider ${getButtonClass('buy')} hover:scale-[1.01] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer touch-manipulation text-center rounded-2xl shadow-xl`}
                 >
                   <Zap className="w-5 h-5 text-amber-300 icon-spark-pulse shrink-0" />
-                  <span className="relative z-10 font-black">{isFree ? 'PAKUA BURE' : 'BONYEZA HAPA KUNUNUA GAME'}</span>
+                  <span className="relative z-10 font-black">BONYEZA HAPA KUNUNUA GAME</span>
                 </button>
               )}
             </div>
 
-            {/* Faili Zilizomo Kwenye Game Hili (Locked Single Package vs Unlocked Sequence) */}
+            {/* Faili Zilizomo Kwenye Game Hili (Locked Single Package vs Unlocked / Free Sequence) */}
             {game.download_links && game.download_links.length > 0 && (
               <div id="download-links-section" className="p-4 sm:p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-black uppercase tracking-wider text-blue-400 flex items-center gap-1.5">
                     <Download className="w-4 h-4 text-blue-400" />
-                    <span>{isUnlocked(gameId) ? 'Faili za Kupakua (Download Links)' : 'Faili Zilizomo Kwenye Game Hili'}</span>
+                    <span>{hasAccess ? 'Faili za Kupakua (Download Links)' : 'Faili Zilizomo Kwenye Game Hili'}</span>
                   </span>
-                  {isUnlocked(gameId) ? (
+                  {hasAccess ? (
                     <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[9px] font-black uppercase border border-emerald-500/30">
-                      Tayari Ziko Wazi
+                      {isFree ? 'Bure • Ziko Wazi' : 'Tayari Ziko Wazi'}
                     </span>
                   ) : (
                     <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 text-[9px] font-black uppercase border border-amber-500/30 flex items-center gap-1">
@@ -808,8 +809,8 @@ export default function GameDetailPage() {
                   )}
                 </div>
 
-                {isUnlocked(gameId) ? (
-                  /* UNLOCKED: Shows individual download links in their ordered sequence with rotating yellow-red neon border */
+                {hasAccess ? (
+                  /* UNLOCKED OR FREE: Shows individual download links in their ordered sequence with rotating yellow-red neon border */
                   <div className="space-y-3">
                     {game.download_links.map((dl: any, idx: number) => (
                       <a
@@ -828,7 +829,7 @@ export default function GameDetailPage() {
                               <span className="text-xs font-bold block truncate text-white">{dl.name || `Pakua Faili #${idx + 1}`}</span>
                               <span className="text-[10px] text-emerald-400 flex items-center gap-1 font-semibold">
                                 <CheckCircle2 className="w-2.5 h-2.5" />
-                                <span>Tayari Kupakuliwa</span>
+                                <span>{isFree ? 'Bure • Tayari Kupakuliwa' : 'Tayari Kupakuliwa'}</span>
                               </span>
                             </div>
                           </div>
@@ -876,7 +877,7 @@ export default function GameDetailPage() {
                       <div className="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[10px]">
                         <span className="text-slate-400 flex items-center gap-1">
                           <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                          <span>Lipia Tsh {isFree ? '0' : Number(game.price || 0).toLocaleString()} kufungua faili zote mara moja</span>
+                          <span>Lipia Tsh {Number(game.price || 0).toLocaleString()} kufungua faili zote mara moja</span>
                         </span>
                         <span className="text-amber-400 font-bold group-hover:underline">
                           Lipia Sasa ➔
@@ -938,11 +939,19 @@ export default function GameDetailPage() {
               </div>
               <div className="flex items-center gap-2.5">
                 <Check className="w-4 h-4 text-blue-400 shrink-0" />
-                <span>Malipo ya simu (M-Pesa, Tigo, Airtel, HaloPesa) yanathibitishwa mara moja kiotomatiki.</span>
+                <span>
+                  {isFree
+                    ? 'Game hili ni bure kabisa — hakuna malipo yanayohitajika kupakua faili zake.'
+                    : 'Malipo ya simu (M-Pesa, Tigo, Airtel, HaloPesa) yanathibitishwa mara moja kiotomatiki.'}
+                </span>
               </div>
               <div className="flex items-center gap-2.5">
                 <Clock className="w-4 h-4 text-purple-400 shrink-0" />
-                <span>Ufikiaji wa faili na link za kudownload unafunguka mara moja baada ya malipo.</span>
+                <span>
+                  {isFree
+                    ? 'Link za kudownload ziko wazi muda wote — bonyeza PAKUA kuanza mara moja.'
+                    : 'Ufikiaji wa faili na link za kudownload unafunguka mara moja baada ya malipo.'}
+                </span>
               </div>
             </div>
           </div>
@@ -963,7 +972,7 @@ export default function GameDetailPage() {
             category: game.category,
             access_duration: game.access_duration || game.license_duration,
           }}
-          isUnlocked={isUnlocked(gameId)}
+          isUnlocked={hasAccess}
           onSuccess={() => {
             refreshAccess();
           }}

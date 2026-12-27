@@ -48,11 +48,6 @@ function FeedCard({
   const durationLabel = formatPlanDuration(rawDuration, isFree);
   const isTopRated = (game.rating || 0) >= 4.5;
 
-  const handleClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (onBuyNow) onBuyNow(game);
-  };
-
   return (
     <div
       className={`group relative flex flex-col rounded-2xl overflow-hidden bg-[#0F172A] border ${
@@ -131,13 +126,14 @@ function FeedCard({
                   <span>{isFree ? "FREE DOWNLOAD" : "UNLOCKED"}</span>
                 </span>
               </div>
-              <button
-                onClick={handleClick}
+              <Link
+                href={`/games/${game.id}`}
+                onClick={(e) => e.stopPropagation()}
                 className={`w-full min-h-[42px] py-2 flex items-center justify-center gap-1.5 text-[11px] font-black uppercase rounded-xl ${getButtonClass('download')} cursor-pointer touch-manipulation`}
               >
                 <Download className="w-3.5 h-3.5 text-white shrink-0" />
                 <span>{isFree ? "DOWNLOAD" : "PAKUA GAME"}</span>
-              </button>
+              </Link>
             </>
           ) : (
             <>
