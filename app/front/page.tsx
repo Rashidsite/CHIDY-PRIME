@@ -1013,7 +1013,7 @@ export default function FrontHubPage() {
       {curtainActive && (
         <GamingWelcomeCurtain
           isLoading={loading}
-          minDisplayTimeMs={4500}
+          minDisplayTimeMs={5000}
           onFinish={() => {
             setCurtainActive(false);
             try {
