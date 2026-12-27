@@ -34,10 +34,10 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
 
 export default function MobileBottomNav() {
   const pathname = usePathname();
-  const { bottomNav, animations } = useCMSTheme();
+  const { bottomNav, isLoading, navbarsHidden } = useCMSTheme();
 
-  // Don't render on admin panel or when disabled in CMS
-  if (!bottomNav.is_active || pathname.startsWith('/admin')) {
+  // Hide while CMS config is still loading (prevents flashing disabled defaults), while welcome curtain/storefront loader is active, on admin panel, or when disabled in CMS
+  if (isLoading || navbarsHidden || !bottomNav.is_active || pathname.startsWith('/admin')) {
     return null;
   }
 
@@ -66,7 +66,7 @@ export default function MobileBottomNav() {
   }
 
   return (
-    <div className={`md:hidden ${containerClasses}`}>
+    <div className={`mobile-bottom-nav md:hidden ${containerClasses}`}>
       <nav className="max-w-lg mx-auto flex items-center justify-around px-2 py-2">
         {liveItems.map((item) => {
           const IconComponent = ICON_MAP[item.icon] || Gamepad2;

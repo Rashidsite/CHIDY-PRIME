@@ -12,6 +12,8 @@ import {
   CornerRadius,
 } from '@/lib/cmsDefaults';
 
+const CMS_CACHE_KEY = 'chidy_cms_theme_cache_v1';
+
 interface CMSThemeContextType {
   bottomNav: CMSBottomNavConfig;
   animations: CMSAnimationConfig;
@@ -20,6 +22,8 @@ interface CMSThemeContextType {
   updateThemeLocally: (newConfig: Partial<CMSConfigData>) => void;
   refetchTheme: () => Promise<void>;
   isLoading: boolean;
+  navbarsHidden: boolean;
+  setNavbarsHidden: (hidden: boolean) => void;
 }
 
 const CMSThemeContext = createContext<CMSThemeContextType>({
@@ -29,12 +33,39 @@ const CMSThemeContext = createContext<CMSThemeContextType>({
   getButtonClass: () => 'bg-blue-600 hover:bg-blue-500 text-white rounded-2xl',
   updateThemeLocally: () => {},
   refetchTheme: async () => {},
-  isLoading: false,
+  isLoading: true,
+  navbarsHidden: false,
+  setNavbarsHidden: () => {},
 });
+
+function readCachedCMSConfig(): CMSConfigData | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(CMS_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return null;
+    return {
+      bottom_nav: { ...DEFAULT_CMS_CONFIG.bottom_nav, ...parsed.bottom_nav },
+      animations: { ...DEFAULT_CMS_CONFIG.animations, ...parsed.animations },
+      theme_presets: { ...DEFAULT_CMS_CONFIG.theme_presets, ...parsed.theme_presets },
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedCMSConfig(cfg: CMSConfigData) {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(CMS_CACHE_KEY, JSON.stringify(cfg));
+  } catch {}
+}
 
 export function CMSThemeProvider({ children }: { children: React.ReactNode }) {
   const [config, setConfig] = useState<CMSConfigData>(DEFAULT_CMS_CONFIG);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [navbarsHidden, setNavbarsHidden] = useState(false);
 
   const supabase = useMemo(() => createClient(), []);
 
@@ -43,19 +74,32 @@ export function CMSThemeProvider({ children }: { children: React.ReactNode }) {
       const res = await fetch('/api/admin/cms/ui');
       const data = await res.json();
       if (data.success && data.config) {
-        setConfig((prev) => ({
-          ...prev,
-          bottom_nav: { ...DEFAULT_CMS_CONFIG.bottom_nav, ...data.config.bottom_nav },
-          animations: { ...DEFAULT_CMS_CONFIG.animations, ...data.config.animations },
-          theme_presets: { ...DEFAULT_CMS_CONFIG.theme_presets, ...data.config.theme_presets },
-        }));
+        setConfig((prev) => {
+          const next: CMSConfigData = {
+            ...prev,
+            bottom_nav: { ...DEFAULT_CMS_CONFIG.bottom_nav, ...data.config.bottom_nav },
+            animations: { ...DEFAULT_CMS_CONFIG.animations, ...data.config.animations },
+            theme_presets: { ...DEFAULT_CMS_CONFIG.theme_presets, ...data.config.theme_presets },
+          };
+          writeCachedCMSConfig(next);
+          return next;
+        });
       }
     } catch (err) {
       console.warn('Failed to load initial CMS theme config, using defaults:', err);
+    } finally {
+      setIsLoading(false);
     }
   };
 
   useEffect(() => {
+    // Immediately restore last verified CMS settings so disabled nav items (e.g. ORDERS) never flash
+    const cached = readCachedCMSConfig();
+    if (cached) {
+      setConfig(cached);
+      setIsLoading(false);
+    }
+
     fetchThemeConfig();
 
     // Subscribe to Supabase Realtime channel for instant live updates
@@ -64,21 +108,43 @@ export function CMSThemeProvider({ children }: { children: React.ReactNode }) {
       .on('broadcast', { event: 'CMS_THEME_UPDATED' }, (payload) => {
         if (payload?.payload) {
           const { bottom_nav, animations, theme_presets } = payload.payload;
-          setConfig((prev) => ({
-            ...prev,
-            bottom_nav: bottom_nav ? { ...prev.bottom_nav, ...bottom_nav } : prev.bottom_nav,
-            animations: animations ? { ...prev.animations, ...animations } : prev.animations,
-            theme_presets: theme_presets ? { ...prev.theme_presets, ...theme_presets } : prev.theme_presets,
-          }));
+          setConfig((prev) => {
+            const next: CMSConfigData = {
+              ...prev,
+              bottom_nav: bottom_nav ? { ...prev.bottom_nav, ...bottom_nav } : prev.bottom_nav,
+              animations: animations ? { ...prev.animations, ...animations } : prev.animations,
+              theme_presets: theme_presets ? { ...prev.theme_presets, ...theme_presets } : prev.theme_presets,
+            };
+            writeCachedCMSConfig(next);
+            return next;
+          });
         }
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'site_settings' }, (payload) => {
         const key = (payload.new as any)?.key;
         const value = (payload.new as any)?.value;
         if (key && value) {
-          if (key === 'cms_bottom_nav') setConfig((p) => ({ ...p, bottom_nav: value }));
-          if (key === 'cms_animations') setConfig((p) => ({ ...p, animations: value }));
-          if (key === 'cms_theme_presets') setConfig((p) => ({ ...p, theme_presets: value }));
+          if (key === 'cms_bottom_nav') {
+            setConfig((p) => {
+              const next = { ...p, bottom_nav: value };
+              writeCachedCMSConfig(next);
+              return next;
+            });
+          }
+          if (key === 'cms_animations') {
+            setConfig((p) => {
+              const next = { ...p, animations: value };
+              writeCachedCMSConfig(next);
+              return next;
+            });
+          }
+          if (key === 'cms_theme_presets') {
+            setConfig((p) => {
+              const next = { ...p, theme_presets: value };
+              writeCachedCMSConfig(next);
+              return next;
+            });
+          }
         }
       })
       .subscribe();
@@ -147,10 +213,14 @@ export function CMSThemeProvider({ children }: { children: React.ReactNode }) {
   };
 
   const updateThemeLocally = (newConfig: Partial<CMSConfigData>) => {
-    setConfig((prev) => ({
-      ...prev,
-      ...newConfig,
-    }));
+    setConfig((prev) => {
+      const next = {
+        ...prev,
+        ...newConfig,
+      };
+      writeCachedCMSConfig(next);
+      return next;
+    });
   };
 
   return (
@@ -163,6 +233,8 @@ export function CMSThemeProvider({ children }: { children: React.ReactNode }) {
         updateThemeLocally,
         refetchTheme: fetchThemeConfig,
         isLoading,
+        navbarsHidden,
+        setNavbarsHidden,
       }}
     >
       {children}

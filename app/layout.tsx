@@ -66,7 +66,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(sessionStorage.getItem('chidy_curtain_shown')){document.documentElement.classList.add('hide-curtain');}}catch(e){}`,
+            __html: `try{if(sessionStorage.getItem('chidy_curtain_shown')){document.documentElement.classList.add('hide-curtain');}else if(location.pathname==='/'||location.pathname==='/front'){document.documentElement.classList.add('hide-navbars');}}catch(e){}`,
           }}
         />
         <link rel="manifest" href="/manifest.json" />

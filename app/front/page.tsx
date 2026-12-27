@@ -15,6 +15,7 @@ import GameCard, { GameProduct } from '@/components/GameCard';
 import CategoryGamesDrawer from '@/components/CategoryGamesDrawer';
 import GameSearchModal from '@/components/GameSearchModal';
 import GamingWelcomeCurtain from '@/components/GamingWelcomeCurtain';
+import { useCMSTheme } from '@/components/CMSThemeProvider';
 import { CategorySkeleton, HorizontalCarouselSkeleton } from '@/components/SkeletonLoader';
 import { createClient } from '@/lib/supabase/client';
 import { cleanAllExpiredAccess, calculateDurationExpiry, pruneExpiredAccess, isGameAccessActive } from '@/lib/access-duration';
@@ -75,8 +76,8 @@ export default function FrontHubPage() {
   const [slideshowInterval, setSlideshowInterval] = useState<number>(() => initialCachedSf?.slideshowInterval || 5000);
   const [slideshowEnabled, setSlideshowEnabled] = useState<boolean>(() => initialCachedSf?.slideshowEnabled !== false);
   const [bgSettings, setBgSettings] = useState<{ enabled: boolean; image_url: string; opacity: number }>(() => initialCachedSf?.bgSettings || {
-    enabled: true,
-    image_url: '/game_controller_bg.jpg',
+    enabled: false,
+    image_url: '',
     opacity: 0.45,
   });
   const [trendingConfig, setTrendingConfig] = useState<{
@@ -107,6 +108,8 @@ export default function FrontHubPage() {
   const [loading, setLoading] = useState<boolean>(() => !(initialCachedSf?.games && initialCachedSf.games.length > 0));
   const [curtainActive, setCurtainActive] = useState<boolean>(true);
 
+  const { setNavbarsHidden } = useCMSTheme();
+
   // If curtain was already seen in this session, hide immediately without flash
   useEffect(() => {
     try {
@@ -115,6 +118,21 @@ export default function FrontHubPage() {
       }
     } catch {}
   }, []);
+
+  // Hide top & bottom navigation bars while welcome curtain or initial storefront skeleton is loading
+  useEffect(() => {
+    const shouldHide = curtainActive || loading;
+    setNavbarsHidden(shouldHide);
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.toggle('hide-navbars', shouldHide);
+    }
+    return () => {
+      setNavbarsHidden(false);
+      if (typeof document !== 'undefined') {
+        document.documentElement.classList.remove('hide-navbars');
+      }
+    };
+  }, [curtainActive, loading, setNavbarsHidden]);
   const [categoryDrawerOpen, setCategoryDrawerOpen] = useState(false);
   const [selectedDrawerCategory, setSelectedDrawerCategory] = useState<string | null>(null);
 
@@ -1012,11 +1030,13 @@ export default function FrontHubPage() {
         enabled={bgSettings.enabled}
       />
 
-      <Navbar
-        onSearchChange={(q) => setSearchQuery(q)}
-        onOpenSearchModal={(q) => handleOpenSearchModal(q)}
-        games={games}
-      />
+      {!curtainActive && !loading && (
+        <Navbar
+          onSearchChange={(q) => setSearchQuery(q)}
+          onOpenSearchModal={(q) => handleOpenSearchModal(q)}
+          games={games}
+        />
+      )}
 
       <main className="main-storefront-wrapper relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-6 md:pt-8 md:pb-8 space-y-8 sm:space-y-10">
         {/* Style Tag to hide scrollbars cleanly */}
