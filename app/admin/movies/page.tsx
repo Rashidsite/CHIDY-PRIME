@@ -23,6 +23,7 @@ import {
   MovieItem,
   MovieSeason,
   MovieEpisode,
+  SeriesPackage,
   SeriesPricingMode,
   MOVIE_GENRES,
   MOVIE_LANGUAGES,
@@ -51,6 +52,11 @@ function createEmptyMovie(): Partial<MovieItem> {
     is_free: false,
     price: 1500,
     series_pricing_mode: 'both',
+    series_packages: [
+      { id: 'pkg-5', label: 'Kifurushi cha Kuanza', episodes_count: 5, price: 1000 },
+      { id: 'pkg-10', label: 'Kifurushi cha Kati', episodes_count: 10, price: 1500 },
+      { id: 'pkg-15', label: 'Kifurushi Kikubwa', episodes_count: 15, price: 2000 },
+    ],
     episode_price: 1000,
     season_price: 3000,
     preview_seconds: PREVIEW_SECONDS_DEFAULT,
@@ -190,6 +196,32 @@ export default function AdminMoviesPage() {
     } catch {
       flash('err', 'Imeshindikana kubadili hali.');
     }
+  };
+
+  // Series Packages (Vifurushi) Helpers
+  const addPackage = () => {
+    if (!editing) return;
+    const pkgs: SeriesPackage[] = [...(editing.series_packages || [])];
+    pkgs.push({
+      id: `pkg-${Date.now()}`,
+      label: '',
+      episodes_count: 5,
+      price: 1000,
+    });
+    setEditing({ ...editing, series_packages: pkgs });
+  };
+
+  const updatePackage = (idx: number, patch: Partial<SeriesPackage>) => {
+    if (!editing) return;
+    const pkgs = [...(editing.series_packages || [])];
+    pkgs[idx] = { ...pkgs[idx], ...patch };
+    setEditing({ ...editing, series_packages: pkgs });
+  };
+
+  const removePackage = (idx: number) => {
+    if (!editing) return;
+    const pkgs = (editing.series_packages || []).filter((_, i) => i !== idx);
+    setEditing({ ...editing, series_packages: pkgs });
   };
 
   // Series Builder Helpers
@@ -687,7 +719,7 @@ export default function AdminMoviesPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1">
                       <label className="text-[11px] font-bold text-slate-300">
-                        Muda wa Free Preview (Dakika)
+                        Muda wa kucheza kabla ya kufunga (Dakika — haionekani kwa mteja)
                       </label>
                       <input
                         type="number"
@@ -774,6 +806,86 @@ export default function AdminMoviesPage() {
                             onChange={(e) => setEditing({ ...editing, price: Number(e.target.value) })}
                             className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-amber-500/40 text-xs text-white font-bold"
                           />
+                        </div>
+
+                        {/* Vifurushi vya Vipande (Bundles) */}
+                        <div className="sm:col-span-2 pt-3 border-t border-amber-500/20 space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <div>
+                              <h4 className="text-[11px] font-black uppercase tracking-wider text-amber-300">
+                                Vifurushi vya Vipande (mf. 1,000 = Vipande 5, 2,000 = Vipande 15)
+                              </h4>
+                              <p className="text-[10px] text-slate-400">
+                                Mteja akibonyeza kulipia atachagua kifurushi anachotaka.
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={addPackage}
+                              className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-400 text-black text-[10px] font-black uppercase cursor-pointer"
+                            >
+                              <Plus className="w-3 h-3" /> Ongeza Kifurushi
+                            </button>
+                          </div>
+
+                          <div className="space-y-2">
+                            {(editing.series_packages || []).map((pkg, pIdx) => (
+                              <div
+                                key={pkg.id || pIdx}
+                                className="grid grid-cols-12 gap-2 items-center rounded-xl bg-slate-950 border border-amber-500/25 p-2.5"
+                              >
+                                <div className="col-span-3">
+                                  <label className="text-[9px] font-bold text-slate-400 block">Vipande</label>
+                                  <input
+                                    type="number"
+                                    min={1}
+                                    value={pkg.episodes_count}
+                                    onChange={(e) =>
+                                      updatePackage(pIdx, { episodes_count: Math.max(1, Number(e.target.value)) })
+                                    }
+                                    className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-white"
+                                  />
+                                </div>
+                                <div className="col-span-4">
+                                  <label className="text-[9px] font-bold text-amber-300 block">Bei (TSh)</label>
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    value={pkg.price}
+                                    onChange={(e) =>
+                                      updatePackage(pIdx, { price: Math.max(0, Number(e.target.value)) })
+                                    }
+                                    className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-amber-500/40 text-xs font-bold text-amber-200"
+                                  />
+                                </div>
+                                <div className="col-span-4">
+                                  <label className="text-[9px] font-bold text-slate-400 block">Jina (Hiari)</label>
+                                  <input
+                                    type="text"
+                                    value={pkg.label || ''}
+                                    onChange={(e) => updatePackage(pIdx, { label: e.target.value })}
+                                    placeholder="Mf. Kifurushi cha Kati"
+                                    className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-white"
+                                  />
+                                </div>
+                                <div className="col-span-1 flex justify-end pt-3">
+                                  <button
+                                    type="button"
+                                    onClick={() => removePackage(pIdx)}
+                                    className="p-1.5 rounded-lg bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 cursor-pointer"
+                                    title="Futa kifurushi"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
+                            {(editing.series_packages || []).length === 0 && (
+                              <p className="text-[10px] text-slate-500 italic">
+                                Hakuna vifurushi bado — bonyeza &quot;Ongeza Kifurushi&quot; kuweka bei kama 1,000 = Vipande 5.
+                              </p>
+                            )}
+                          </div>
                         </div>
                       </>
                     )}

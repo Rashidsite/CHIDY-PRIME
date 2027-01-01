@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,
@@ -14,12 +14,14 @@ import {
   Layers,
   Play,
   Download,
+  Package,
 } from 'lucide-react';
 import {
   MovieItem,
   MovieEpisode,
   formatTZS,
   unlockMovieContent,
+  isMovieContentUnlocked,
 } from '@/lib/movies';
 
 interface MovieCheckoutModalProps {
@@ -31,7 +33,15 @@ interface MovieCheckoutModalProps {
   onUnlocked: () => void;
 }
 
-type PurchaseOptionKey = 'episode' | 'season' | 'full';
+interface PurchaseOption {
+  key: string;
+  label: string;
+  sublabel: string;
+  amount: number;
+  scope: 'movie' | 'season' | 'episode' | 'bundle';
+  episodesCount?: number;
+  badge?: string;
+}
 
 export default function MovieCheckoutModal({
   movie,
@@ -46,29 +56,44 @@ export default function MovieCheckoutModal({
   const [done, setDone] = useState(false);
   const [error, setError] = useState('');
 
-  const options = useMemo(() => {
+  const options = useMemo<PurchaseOption[]>(() => {
     if (!movie) return [];
     if (movie.type === 'single') {
       return [
         {
-          key: 'full' as PurchaseOptionKey,
+          key: 'full',
           label: 'Nunua Movie Nzima',
           sublabel: 'Tazama online bila kikomo + Download',
           amount: movie.price,
-          scope: 'movie' as const,
+          scope: 'movie',
         },
       ];
     }
 
-    const mode = movie.series_pricing_mode || 'both';
-    const list: {
-      key: PurchaseOptionKey;
-      label: string;
-      sublabel: string;
-      amount: number;
-      scope: 'movie' | 'season' | 'episode';
-    }[] = [];
+    const list: PurchaseOption[] = [];
 
+    // 1. Series Episode Bundles (Vifurushi: mf. 1,000 = vipande 5, 2,000 = vipande 15)
+    if (Array.isArray(movie.series_packages) && movie.series_packages.length > 0) {
+      movie.series_packages.forEach((pkg, idx) => {
+        if (pkg.price > 0 && pkg.episodes_count > 0) {
+          list.push({
+            key: `bundle-${pkg.id || idx}`,
+            label: `${pkg.episodes_count} Vipande (Episodes ${pkg.episodes_count})`,
+            sublabel: pkg.label
+              ? `${pkg.label} • Stream + Download`
+              : `Fungua vipande ${pkg.episodes_count} (Stream + Download)`,
+            amount: pkg.price,
+            scope: 'bundle',
+            episodesCount: pkg.episodes_count,
+            badge: idx === 0 ? 'MAARUFU' : undefined,
+          });
+        }
+      });
+    }
+
+    const mode = movie.series_pricing_mode || 'both';
+
+    // 2. Single episode option (if enabled)
     if ((mode === 'per_episode' || mode === 'both') && episode && !episode.is_free) {
       const epAmount = episode.price && episode.price > 0 ? episode.price : movie.episode_price || 0;
       if (epAmount > 0) {
@@ -82,6 +107,7 @@ export default function MovieCheckoutModal({
       }
     }
 
+    // 3. Full season option
     if ((mode === 'per_season' || mode === 'both') && seasonNumber !== undefined) {
       const seasonObj = movie.seasons?.find((s) => s.season_number === seasonNumber);
       const sAmount =
@@ -97,6 +123,7 @@ export default function MovieCheckoutModal({
       }
     }
 
+    // 4. Full series VIP bundle
     if ((mode === 'full_series' || mode === 'both') && movie.price > 0) {
       list.push({
         key: 'full',
@@ -104,6 +131,7 @@ export default function MovieCheckoutModal({
         sublabel: 'Fungua seasons & episodes zote za series hii',
         amount: movie.price,
         scope: 'movie',
+        badge: 'VIP',
       });
     }
 
@@ -120,11 +148,45 @@ export default function MovieCheckoutModal({
     return list;
   }, [movie, episode, seasonNumber, seasonTitle]);
 
-  const [selectedKey, setSelectedKey] = useState<PurchaseOptionKey>(options[0]?.key || 'full');
+  const [selectedKey, setSelectedKey] = useState<string>('');
+
+  useEffect(() => {
+    if (options.length > 0) {
+      setSelectedKey(options[0].key);
+    }
+    setDone(false);
+    setError('');
+  }, [movie?.id, options.length]);
 
   if (!movie) return null;
 
   const activeOption = options.find((o) => o.key === selectedKey) || options[0];
+
+  const computeBundleEpisodeIds = (count: number): string[] => {
+    const allEpisodes: { id: string; seasonNumber: number; ep: MovieEpisode }[] = [];
+    (movie.seasons || []).forEach((s) => {
+      (s.episodes || []).forEach((ep) => {
+        allEpisodes.push({ id: ep.id, seasonNumber: s.season_number, ep });
+      });
+    });
+
+    const locked = allEpisodes.filter(
+      (item) => !isMovieContentUnlocked(movie, item.ep, item.seasonNumber)
+    );
+
+    if (locked.length === 0) return [];
+
+    // Prioritize starting from the episode the user clicked, then wrap around
+    if (episode) {
+      const startIdx = locked.findIndex((i) => i.id === episode.id);
+      if (startIdx >= 0) {
+        const ordered = [...locked.slice(startIdx), ...locked.slice(0, startIdx)];
+        return ordered.slice(0, count).map((i) => i.id);
+      }
+    }
+
+    return locked.slice(0, count).map((i) => i.id);
+  };
 
   const handlePay = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -138,15 +200,24 @@ export default function MovieCheckoutModal({
 
     setProcessing(true);
     try {
-      // Simulate payment confirmation hook (ready to wire with PressoPay / HarakaPay API)
+      // Ready to wire with PressoPay / HarakaPay API
       await new Promise((resolve) => setTimeout(resolve, 1200));
 
-      unlockMovieContent({
-        movieId: movie.id,
-        scope: activeOption.scope,
-        seasonNumber,
-        episodeId: episode?.id,
-      });
+      if (activeOption.scope === 'bundle' && activeOption.episodesCount) {
+        const idsToUnlock = computeBundleEpisodeIds(activeOption.episodesCount);
+        unlockMovieContent({
+          movieId: movie.id,
+          scope: 'bundle',
+          episodeIds: idsToUnlock,
+        });
+      } else {
+        unlockMovieContent({
+          movieId: movie.id,
+          scope: activeOption.scope,
+          seasonNumber,
+          episodeId: episode?.id,
+        });
+      }
 
       setDone(true);
       setTimeout(() => {
@@ -167,7 +238,7 @@ export default function MovieCheckoutModal({
           initial={{ opacity: 0, scale: 0.94, y: 16 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.94, y: 16 }}
-          className="relative w-full max-w-md rounded-3xl bg-[#0b0a09] border border-amber-500/40 shadow-[0_0_55px_rgba(217,170,58,0.22)] overflow-hidden text-white"
+          className="relative w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl bg-[#0b0a09] border border-amber-500/40 shadow-[0_0_55px_rgba(217,170,58,0.22)] text-white"
         >
           {/* Top gold shimmer bar */}
           <div className="h-1 w-full bg-gradient-to-r from-amber-600 via-yellow-300 to-amber-600" />
@@ -218,12 +289,12 @@ export default function MovieCheckoutModal({
               </div>
             ) : (
               <form onSubmit={handlePay} className="space-y-4">
-                {/* Pricing Options */}
+                {/* Pricing Options / Vifurushi */}
                 <div className="space-y-2">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-amber-300/90">
-                    {movie.type === 'series' ? 'Chagua Kifurushi cha Malipo' : 'Kifurushi'}
+                    {movie.type === 'series' ? 'Chagua Kifurushi cha Vipande' : 'Kifurushi'}
                   </p>
-                  <div className="space-y-2">
+                  <div className="space-y-2 max-h-[260px] overflow-y-auto pr-1">
                     {options.map((opt) => {
                       const active = opt.key === activeOption.key;
                       return (
@@ -243,7 +314,9 @@ export default function MovieCheckoutModal({
                                 active ? 'bg-amber-400 text-black' : 'bg-white/5 text-amber-400'
                               }`}
                             >
-                              {opt.scope === 'episode' ? (
+                              {opt.scope === 'bundle' ? (
+                                <Package className="w-3.5 h-3.5" />
+                              ) : opt.scope === 'episode' ? (
                                 <Play className="w-3.5 h-3.5" />
                               ) : opt.scope === 'season' ? (
                                 <Layers className="w-3.5 h-3.5" />
@@ -252,8 +325,15 @@ export default function MovieCheckoutModal({
                               )}
                             </div>
                             <div className="min-w-0">
-                              <div className="text-xs font-extrabold text-white truncate">
-                                {opt.label}
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-xs font-extrabold text-white truncate">
+                                  {opt.label}
+                                </span>
+                                {opt.badge && (
+                                  <span className="px-1.5 py-0.5 rounded bg-amber-400 text-black text-[8px] font-black uppercase">
+                                    {opt.badge}
+                                  </span>
+                                )}
                               </div>
                               <div className="text-[11px] text-stone-400 leading-snug">
                                 {opt.sublabel}

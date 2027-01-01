@@ -21,6 +21,13 @@ export interface MovieSeason {
   episodes: MovieEpisode[];
 }
 
+export interface SeriesPackage {
+  id: string;
+  label?: string;
+  episodes_count: number;
+  price: number;
+}
+
 export interface MovieItem {
   id: string;
   title: string;
@@ -40,6 +47,7 @@ export interface MovieItem {
   is_free: boolean;
   price: number; // Single movie price OR full series bundle price
   series_pricing_mode?: SeriesPricingMode;
+  series_packages?: SeriesPackage[];
   episode_price?: number;
   season_price?: number;
   preview_seconds: number; // Default 300 (5 minutes)
@@ -118,6 +126,12 @@ export const DEFAULT_MOVIES_CATALOG: MovieItem[] = [
     is_free: false,
     price: 4000, // Full series bundle
     series_pricing_mode: 'both',
+    series_packages: [
+      { id: 'pkg-5', label: 'Kifurushi cha Kuanza', episodes_count: 5, price: 1000 },
+      { id: 'pkg-10', label: 'Kifurushi cha Kati', episodes_count: 10, price: 1500 },
+      { id: 'pkg-15', label: 'Kifurushi Kikubwa', episodes_count: 15, price: 2000 },
+      { id: 'pkg-20', label: 'VIP Combo', episodes_count: 20, price: 2500 },
+    ],
     episode_price: 1000,
     season_price: 3000,
     preview_seconds: 300,
@@ -254,6 +268,14 @@ export function formatTZS(amount?: number): string {
 export function getMovieDisplayPrice(movie: MovieItem): string {
   if (movie.is_free) return 'BURE';
   if (movie.type === 'series') {
+    if (Array.isArray(movie.series_packages) && movie.series_packages.length > 0) {
+      const validPrices = movie.series_packages
+        .map((p) => Number(p.price) || 0)
+        .filter((p) => p > 0);
+      if (validPrices.length > 0) {
+        return `Kuanzia ${formatTZS(Math.min(...validPrices))}`;
+      }
+    }
     const mode = movie.series_pricing_mode || 'full_series';
     if (mode === 'per_episode' && movie.episode_price) {
       return `${formatTZS(movie.episode_price)} / Ep`;
@@ -354,9 +376,10 @@ export function isMovieContentUnlocked(
 
 export function unlockMovieContent(params: {
   movieId: string;
-  scope: 'movie' | 'season' | 'episode';
+  scope: 'movie' | 'season' | 'episode' | 'bundle';
   seasonNumber?: number;
   episodeId?: string;
+  episodeIds?: string[];
 }) {
   if (typeof window === 'undefined') return;
   const store = readUnlockStore();
@@ -368,6 +391,11 @@ export function unlockMovieContent(params: {
   } else if (params.scope === 'episode' && params.episodeId) {
     const key = `${params.movieId}::${params.episodeId}`;
     if (!store.episodes.includes(key)) store.episodes.push(key);
+  } else if (params.scope === 'bundle' && Array.isArray(params.episodeIds)) {
+    params.episodeIds.forEach((epId) => {
+      const key = `${params.movieId}::${epId}`;
+      if (!store.episodes.includes(key)) store.episodes.push(key);
+    });
   }
   localStorage.setItem(UNLOCKED_KEY, JSON.stringify(store));
   window.dispatchEvent(new CustomEvent('chidyprime_movie_unlocked', { detail: params }));

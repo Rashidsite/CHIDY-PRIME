@@ -111,18 +111,12 @@ function MoviePosterCard({
           </div>
         </div>
 
-        {/* Bottom rating & preview tag */}
+        {/* Bottom rating */}
         <div className="absolute bottom-2 inset-x-2 flex items-center justify-between text-[10px]">
           <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-black/70 text-amber-300 font-black">
             <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
             {Number(movie.rating || 4.8).toFixed(1)}
           </span>
-          {!movie.is_free && !unlocked && (
-            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-black/70 text-stone-200 font-bold text-[9px]">
-              <Clock className="w-2.5 h-2.5 text-amber-400" />
-              5m
-            </span>
-          )}
         </div>
       </div>
 
@@ -376,14 +370,11 @@ export default function MoviesHubPage() {
               {featuredMovie.synopsis}
             </p>
 
-            {/* Preview notice for paid movies */}
+            {/* Price notice for paid movies */}
             {!featuredMovie.is_free && !isMovieContentUnlocked(featuredMovie) && (
               <p className="text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5" />
-                <span>
-                  Tazama preview ya bure dakika {Math.round((featuredMovie.preview_seconds || 300) / 60)} • Bei:{' '}
-                  {getMovieDisplayPrice(featuredMovie)}
-                </span>
+                <Crown className="w-3.5 h-3.5" />
+                <span>Bei: {getMovieDisplayPrice(featuredMovie)}</span>
               </p>
             )}
 
@@ -396,11 +387,7 @@ export default function MoviesHubPage() {
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:brightness-110 text-black font-black text-xs uppercase tracking-wider shadow-[0_0_30px_rgba(245,158,11,0.4)] transition-all cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-black" />
-                <span>
-                  {featuredMovie.is_free || isMovieContentUnlocked(featuredMovie)
-                    ? 'Tazama Sasa'
-                    : 'Preview Dakika 5'}
-                </span>
+                <span>Tazama Sasa</span>
               </button>
 
               {featuredMovie.trailer_url && (
@@ -492,7 +479,7 @@ export default function MoviesHubPage() {
 
             <MovieCarouselRow
               title="Single Movies Kali"
-              subtitle="Tazama online (preview 5 min) au download"
+              subtitle="Tazama online au download"
               icon={<Film className="w-4 h-4" />}
               movies={singleMovies}
               unlockTick={unlockTick}

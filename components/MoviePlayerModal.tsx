@@ -9,14 +9,12 @@ import {
   Download,
   Clock,
   AlertCircle,
-  Play,
 } from 'lucide-react';
 import {
   MovieItem,
   MovieEpisode,
   PREVIEW_SECONDS_DEFAULT,
   parseStreamSource,
-  formatSecondsMMSS,
   formatTZS,
 } from '@/lib/movies';
 
@@ -49,7 +47,6 @@ export default function MoviePlayerModal({
     [movie]
   );
 
-  const [elapsed, setElapsed] = useState(0);
   const [lockedOut, setLockedOut] = useState(false);
 
   const effectiveUrl = streamUrlOverride || episode?.stream_url || movie?.stream_url || '';
@@ -62,28 +59,26 @@ export default function MoviePlayerModal({
       ? `${movie?.title} — S${seasonNumber ?? 1}E${episode.episode_number}: ${episode.title}`
       : movie?.title || '');
 
+  const elapsedRef = useRef(0);
+
   // Reset state whenever content changes or user unlocks it
   useEffect(() => {
-    setElapsed(0);
+    elapsedRef.current = 0;
     setLockedOut(false);
   }, [movie?.id, episode?.id, isUnlocked, effectiveUrl]);
 
-  // Enforce preview limit for iframe / YouTube streams
+  // Silently enforce 5-min limit for iframe / YouTube streams (no visible countdown)
   useEffect(() => {
     if (!movie || isUnlocked || lockedOut || parsed.kind === 'video' || parsed.kind === 'none') {
       return;
     }
 
     const timer = setInterval(() => {
-      setElapsed((prev) => {
-        const next = prev + 1;
-        if (next >= previewLimit) {
-          setLockedOut(true);
-          clearInterval(timer);
-          return previewLimit;
-        }
-        return next;
-      });
+      elapsedRef.current += 1;
+      if (elapsedRef.current >= previewLimit) {
+        setLockedOut(true);
+        clearInterval(timer);
+      }
     }, 1000);
 
     return () => clearInterval(timer);
@@ -105,15 +100,10 @@ export default function MoviePlayerModal({
 
   if (!movie) return null;
 
-  const remaining = Math.max(0, previewLimit - elapsed);
-  const previewMinutes = Math.round(previewLimit / 60);
-
   const handleVideoTimeUpdate = () => {
     const vid = videoRef.current;
     if (!vid || isUnlocked) return;
-    const current = vid.currentTime;
-    setElapsed(current);
-    if (current >= previewLimit) {
+    if (vid.currentTime >= previewLimit) {
       vid.pause();
       vid.currentTime = previewLimit;
       setLockedOut(true);
@@ -126,7 +116,6 @@ export default function MoviePlayerModal({
     if (vid.currentTime >= previewLimit) {
       vid.pause();
       vid.currentTime = previewLimit;
-      setElapsed(previewLimit);
       setLockedOut(true);
     }
   };
@@ -154,7 +143,7 @@ export default function MoviePlayerModal({
         <div className="flex items-center justify-between gap-3 px-4 md:px-6 py-3.5 bg-gradient-to-b from-black/90 to-transparent border-b border-amber-500/15 shrink-0">
           <div className="min-w-0">
             <p className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-400">
-              {isUnlocked ? 'ChidyPrime Cinema • Full Access' : `Free Preview • Dakika ${previewMinutes}`}
+              ChidyPrime Cinema
             </p>
             <h3 className="text-sm md:text-base font-black text-white truncate">
               {displayTitle}
@@ -162,16 +151,7 @@ export default function MoviePlayerModal({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            {/* Live Preview Countdown Badge */}
-            {!isUnlocked && !lockedOut && (
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-black tabular-nums">
-                <Clock className="w-3.5 h-3.5 animate-pulse" />
-                <span className="hidden sm:inline">Preview:</span>
-                <span>{formatSecondsMMSS(remaining)}</span>
-              </div>
-            )}
-
-            {/* Pay button while in preview */}
+            {/* Pay button */}
             {!isUnlocked && !lockedOut && (
               <button
                 onClick={onRequestPay}
@@ -266,10 +246,10 @@ export default function MoviePlayerModal({
                   </div>
                   <div className="space-y-1.5">
                     <p className="text-[10px] font-black uppercase tracking-[0.25em] text-amber-400">
-                      Preview Imemalizika
+                      ChidyPrime VIP Cinema
                     </p>
                     <h4 className="text-xl font-black text-white leading-tight">
-                      Muda wako wa dakika {previewMinutes} umeisha!
+                      Lipia ili kuendelea kutazama
                     </h4>
                     <p className="text-xs text-stone-300 leading-relaxed">
                       Ili kuendelea kutazama <span className="text-amber-300 font-bold">{movie.title}</span> hadi mwisho pamoja na ku-download, tafadhali lipia sasa.
@@ -296,13 +276,9 @@ export default function MoviePlayerModal({
           </div>
         </div>
 
-        {/* Bottom mobile pay bar during preview */}
+        {/* Bottom mobile pay bar */}
         {!isUnlocked && !lockedOut && (
-          <div className="sm:hidden px-4 pb-4 flex items-center justify-between gap-3 bg-gradient-to-t from-black to-transparent">
-            <div className="text-[11px] text-stone-300 flex items-center gap-1.5">
-              <Play className="w-3.5 h-3.5 text-amber-400" />
-              <span>Preview: {formatSecondsMMSS(remaining)}</span>
-            </div>
+          <div className="sm:hidden px-4 pb-4 flex items-center justify-end gap-3 bg-gradient-to-t from-black to-transparent">
             <button
               onClick={onRequestPay}
               className="px-4 py-2 rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 text-black text-xs font-black uppercase tracking-wider cursor-pointer"

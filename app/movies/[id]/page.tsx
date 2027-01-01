@@ -113,7 +113,6 @@ export default function MovieDetailPage() {
     movie.seasons?.find((s) => s.season_number === activeSeasonNum) ||
     movie.seasons?.[0] ||
     null;
-  const previewMinutes = Math.round((movie.preview_seconds || 300) / 60);
 
   const handleSingleDownload = () => {
     if (!isFullUnlocked) {
@@ -235,16 +234,6 @@ export default function MovieDetailPage() {
               {movie.synopsis}
             </p>
 
-            {/* Preview notice for paid single movie */}
-            {movie.type === 'single' && !movie.is_free && !isFullUnlocked && (
-              <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-amber-500/10 border border-amber-400/35 text-amber-200 text-xs font-bold">
-                <Clock className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>
-                  Bonyeza Tazama kujaribu bure dakika {previewMinutes}, kisha lipia {formatTZS(movie.price)} kuendelea &amp; ku-download.
-                </span>
-              </div>
-            )}
-
             {/* Action Buttons */}
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-2">
               {movie.type === 'single' ? (
@@ -254,7 +243,7 @@ export default function MovieDetailPage() {
                     className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:brightness-110 text-black font-black text-xs uppercase tracking-wider shadow-[0_0_25px_rgba(245,158,11,0.35)] transition-all cursor-pointer"
                   >
                     <Play className="w-4 h-4 fill-black" />
-                    <span>{isFullUnlocked ? 'Tazama Sasa' : `Preview Dakika ${previewMinutes}`}</span>
+                    <span>Tazama Sasa</span>
                   </button>
 
                   {movie.download_url && (
@@ -383,7 +372,7 @@ export default function MovieDetailPage() {
                             )}
                           </div>
                           <p className="text-[11px] text-stone-400 mt-0.5">
-                            {ep.duration || '45m'} {!epUnlocked && `• Preview dakika ${previewMinutes}`}
+                            {ep.duration || '45m'}
                           </p>
                         </div>
                       </div>
@@ -396,7 +385,7 @@ export default function MovieDetailPage() {
                           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 text-black text-xs font-black uppercase tracking-wider hover:brightness-110 transition-all cursor-pointer"
                         >
                           <Play className="w-3.5 h-3.5 fill-black" />
-                          <span>{epUnlocked ? 'Tazama' : 'Preview'}</span>
+                          <span>Tazama</span>
                         </button>
 
                         {ep.download_url && (
