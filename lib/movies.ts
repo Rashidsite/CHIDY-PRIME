@@ -59,6 +59,19 @@ export interface MovieItem {
   updated_at?: string;
 }
 
+export interface MoviesSettings {
+  maintenance_mode: boolean;
+  maintenance_title?: string;
+  maintenance_message?: string;
+}
+
+export const DEFAULT_MOVIES_SETTINGS: MoviesSettings = {
+  maintenance_mode: false,
+  maintenance_title: 'ChidyPrime Cinema Ipo Kwenye Maboresho',
+  maintenance_message:
+    'Tunaboresha ukurasa wa Movies & Series ili kukuletea huduma bora zaidi. Tafadhali rudi hivi punde!',
+};
+
 export const PREVIEW_SECONDS_DEFAULT = 300; // 5 minutes
 
 export const MOVIE_GENRES = [

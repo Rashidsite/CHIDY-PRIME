@@ -21,19 +21,23 @@ import {
 import {
   MovieItem,
   MovieEpisode,
+  MoviesSettings,
   DEFAULT_MOVIES_CATALOG,
+  DEFAULT_MOVIES_SETTINGS,
   formatTZS,
   getMovieDisplayPrice,
   isMovieContentUnlocked,
 } from '@/lib/movies';
 import MoviePlayerModal from '@/components/MoviePlayerModal';
 import MovieCheckoutModal from '@/components/MovieCheckoutModal';
+import MoviesMaintenanceScreen from '@/components/MoviesMaintenanceScreen';
 
 export default function MovieDetailPage() {
   const params = useParams();
   const movieId = String(params?.id || '');
 
   const [movies, setMovies] = useState<MovieItem[]>(DEFAULT_MOVIES_CATALOG);
+  const [settings, setSettings] = useState<MoviesSettings>(DEFAULT_MOVIES_SETTINGS);
   const [loading, setLoading] = useState(true);
   const [unlockTick, setUnlockTick] = useState(0);
   const [activeSeasonNum, setActiveSeasonNum] = useState(1);
@@ -57,6 +61,9 @@ export default function MovieDetailPage() {
         const data = await res.json();
         if (data?.success && Array.isArray(data.movies) && data.movies.length > 0) {
           setMovies(data.movies);
+        }
+        if (data?.settings && typeof data.settings === 'object') {
+          setSettings({ ...DEFAULT_MOVIES_SETTINGS, ...data.settings });
         }
       } catch {}
       setLoading(false);
@@ -83,6 +90,10 @@ export default function MovieDetailPage() {
     if (!movie) return [];
     return movies.filter((m) => m.id !== movie.id).slice(0, 6);
   }, [movies, movie]);
+
+  if (settings.maintenance_mode) {
+    return <MoviesMaintenanceScreen settings={settings} />;
+  }
 
   if (!movie && !loading) {
     return (

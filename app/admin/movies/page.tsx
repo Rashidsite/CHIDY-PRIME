@@ -18,9 +18,13 @@ import {
   AlertCircle,
   Clock,
   Save,
+  Wrench,
+  Power,
 } from 'lucide-react';
 import {
   MovieItem,
+  MoviesSettings,
+  DEFAULT_MOVIES_SETTINGS,
   MovieSeason,
   MovieEpisode,
   SeriesPackage,
@@ -69,6 +73,8 @@ function createEmptyMovie(): Partial<MovieItem> {
 
 export default function AdminMoviesPage() {
   const [movies, setMovies] = useState<MovieItem[]>([]);
+  const [settings, setSettings] = useState<MoviesSettings>(DEFAULT_MOVIES_SETTINGS);
+  const [togglingMaintenance, setTogglingMaintenance] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
@@ -86,6 +92,9 @@ export default function AdminMoviesPage() {
       if (data?.success && Array.isArray(data.movies)) {
         setMovies(data.movies);
       }
+      if (data?.settings && typeof data.settings === 'object') {
+        setSettings({ ...DEFAULT_MOVIES_SETTINGS, ...data.settings });
+      }
     } catch (err: any) {
       setNotice({ type: 'err', text: err?.message || 'Imeshindikana kupakia movies.' });
     } finally {
@@ -100,6 +109,37 @@ export default function AdminMoviesPage() {
   const flash = (type: 'ok' | 'err', text: string) => {
     setNotice({ type, text });
     setTimeout(() => setNotice(null), 4000);
+  };
+
+  const handleToggleMaintenance = async () => {
+    const nextVal = !settings.maintenance_mode;
+    setTogglingMaintenance(true);
+    try {
+      const res = await fetch('/api/admin/movies', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          maintenance_mode: nextVal,
+          maintenance_title: settings.maintenance_title,
+          maintenance_message: settings.maintenance_message,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.error || 'Imeshindikana kubadili Maintenance Mode.');
+      }
+      setSettings(data.settings);
+      flash(
+        'ok',
+        nextVal
+          ? 'Maintenance Mode IMEWASHWA — Ukurasa wa Movies umefungwa kwa wateja.'
+          : 'Maintenance Mode IMEZIMWA — Ukurasa wa Movies umerudi hewani!'
+      );
+    } catch (err: any) {
+      flash('err', err?.message || 'Imeshindikana kubadili hali.');
+    } finally {
+      setTogglingMaintenance(false);
+    }
   };
 
   const stats = useMemo(() => {
@@ -339,6 +379,66 @@ export default function AdminMoviesPage() {
           <span>{notice.text}</span>
         </div>
       )}
+
+      {/* ── MAINTENANCE MODE SWITCH ── */}
+      <div
+        className={`rounded-2xl border p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all ${
+          settings.maintenance_mode
+            ? 'bg-amber-500/15 border-amber-400/60 shadow-[0_0_25px_rgba(245,158,11,0.2)]'
+            : 'bg-slate-900/90 border-slate-800'
+        }`}
+      >
+        <div className="flex items-start gap-3">
+          <div
+            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+              settings.maintenance_mode
+                ? 'bg-amber-400 text-black'
+                : 'bg-slate-800 text-emerald-400 border border-slate-700'
+            }`}
+          >
+            <Wrench className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm font-black uppercase text-white tracking-tight">
+                Maintenance Mode (Ukurasa wa Movies)
+              </h2>
+              <span
+                className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${
+                  settings.maintenance_mode
+                    ? 'bg-amber-400 text-black'
+                    : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                }`}
+              >
+                {settings.maintenance_mode ? 'IMEWASHWA (IMEFUNGWA)' : 'IKO HEWANI (LIVE)'}
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-300 mt-0.5">
+              {settings.maintenance_mode
+                ? 'Wateja wanaona ujumbe wa maboresho badala ya movies. Zima swichi ukirudi!'
+                : 'Washa swichi hii kufunga ukurasa wa Movies kwa muda wakati unafanya marekebisho.'}
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleToggleMaintenance}
+          disabled={togglingMaintenance}
+          className={`inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs font-black uppercase tracking-wider transition-all shrink-0 cursor-pointer disabled:opacity-60 ${
+            settings.maintenance_mode
+              ? 'bg-emerald-500 hover:bg-emerald-400 text-black shadow-[0_0_20px_rgba(16,185,129,0.3)]'
+              : 'bg-gradient-to-r from-amber-500 to-yellow-400 hover:brightness-110 text-black shadow-[0_0_20px_rgba(245,158,11,0.3)]'
+          }`}
+        >
+          {togglingMaintenance ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            <Power className="w-4 h-4" />
+          )}
+          <span>{settings.maintenance_mode ? 'Zima Maintenance' : 'Washa Maintenance'}</span>
+        </button>
+      </div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">

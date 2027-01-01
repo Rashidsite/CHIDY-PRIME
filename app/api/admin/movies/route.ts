@@ -1,10 +1,48 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { DEFAULT_MOVIES_CATALOG, MovieItem, PREVIEW_SECONDS_DEFAULT } from '@/lib/movies';
+import {
+  DEFAULT_MOVIES_CATALOG,
+  DEFAULT_MOVIES_SETTINGS,
+  MovieItem,
+  MoviesSettings,
+  PREVIEW_SECONDS_DEFAULT,
+} from '@/lib/movies';
 
 export const dynamic = 'force-dynamic';
 
 const SETTINGS_KEY = 'movies_catalog_v1';
+const MOVIES_SETTINGS_KEY = 'movies_settings_v1';
+
+async function readMoviesSettings(): Promise<MoviesSettings> {
+  try {
+    const supabase = createAdminClient();
+    const { data } = await supabase
+      .from('site_settings')
+      .select('value')
+      .eq('key', MOVIES_SETTINGS_KEY)
+      .maybeSingle();
+
+    if (data?.value && typeof data.value === 'object') {
+      return { ...DEFAULT_MOVIES_SETTINGS, ...data.value };
+    }
+  } catch {}
+  return { ...DEFAULT_MOVIES_SETTINGS };
+}
+
+async function saveMoviesSettings(settings: MoviesSettings) {
+  const supabase = createAdminClient();
+  const payload = { key: MOVIES_SETTINGS_KEY, value: settings };
+  const { error } = await supabase
+    .from('site_settings')
+    .upsert(payload, { onConflict: 'key' });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+  try {
+    await supabase.from('store_settings').upsert(payload, { onConflict: 'key' });
+  } catch {}
+}
 
 async function readMoviesCatalog(): Promise<MovieItem[]> {
   try {
@@ -43,11 +81,44 @@ async function saveMoviesCatalog(catalog: MovieItem[]) {
 
 export async function GET() {
   try {
-    const movies = await readMoviesCatalog();
-    return NextResponse.json({ success: true, movies });
+    const [movies, settings] = await Promise.all([
+      readMoviesCatalog(),
+      readMoviesSettings(),
+    ]);
+    return NextResponse.json({ success: true, movies, settings });
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: error?.message || 'Failed to load movies' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PATCH(request: Request) {
+  try {
+    const body = await request.json();
+    const current = await readMoviesSettings();
+    const next: MoviesSettings = {
+      ...current,
+      maintenance_mode:
+        body.maintenance_mode !== undefined
+          ? Boolean(body.maintenance_mode)
+          : current.maintenance_mode,
+      maintenance_title:
+        body.maintenance_title !== undefined
+          ? String(body.maintenance_title)
+          : current.maintenance_title,
+      maintenance_message:
+        body.maintenance_message !== undefined
+          ? String(body.maintenance_message)
+          : current.maintenance_message,
+    };
+
+    await saveMoviesSettings(next);
+    return NextResponse.json({ success: true, settings: next });
+  } catch (error: any) {
+    return NextResponse.json(
+      { success: false, error: error?.message || 'Failed to update settings' },
       { status: 500 }
     );
   }

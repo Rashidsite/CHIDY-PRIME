@@ -21,12 +21,15 @@ import {
 } from 'lucide-react';
 import {
   MovieItem,
+  MoviesSettings,
   DEFAULT_MOVIES_CATALOG,
+  DEFAULT_MOVIES_SETTINGS,
   getMovieDisplayPrice,
   isMovieContentUnlocked,
 } from '@/lib/movies';
 import MoviePlayerModal from '@/components/MoviePlayerModal';
 import MovieCheckoutModal from '@/components/MovieCheckoutModal';
+import MoviesMaintenanceScreen from '@/components/MoviesMaintenanceScreen';
 
 const FILTER_CHIPS = [
   { id: 'ALL', label: 'Zote' },
@@ -183,6 +186,7 @@ function MovieCarouselRow({
 
 export default function MoviesHubPage() {
   const [movies, setMovies] = useState<MovieItem[]>(DEFAULT_MOVIES_CATALOG);
+  const [settings, setSettings] = useState<MoviesSettings>(DEFAULT_MOVIES_SETTINGS);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [activeFilter, setActiveFilter] = useState('ALL');
@@ -199,6 +203,9 @@ export default function MoviesHubPage() {
       const data = await res.json();
       if (data?.success && Array.isArray(data.movies) && data.movies.length > 0) {
         setMovies(data.movies);
+      }
+      if (data?.settings && typeof data.settings === 'object') {
+        setSettings({ ...DEFAULT_MOVIES_SETTINGS, ...data.settings });
       }
     } catch {
       // Keep defaults on error
@@ -245,6 +252,10 @@ export default function MoviesHubPage() {
   const freeMovies = useMemo(() => movies.filter((m) => m.is_free), [movies]);
 
   const isFiltering = activeFilter !== 'ALL' || search.trim().length > 0;
+
+  if (settings.maintenance_mode) {
+    return <MoviesMaintenanceScreen settings={settings} />;
+  }
 
   return (
     <div className="min-h-screen bg-[#060608] text-white pb-28 selection:bg-amber-400 selection:text-black">
