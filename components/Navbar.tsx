@@ -19,7 +19,8 @@ import {
   ArrowRight,
   LogIn,
   Download,
-  Phone
+  Phone,
+  Film
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { GameProduct } from './GameCard';
@@ -481,6 +482,14 @@ export default function Navbar({ onSearchChange, games = [], onOpenSearchModal }
 
         {/* Action Controls (Desktop) */}
         <div className="hidden lg:flex items-center gap-3 pointer-events-auto">
+          <Link
+            href="/movies"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-yellow-500/15 hover:from-amber-500/30 hover:to-yellow-500/25 border border-amber-400/50 text-amber-300 text-xs font-black uppercase tracking-wider transition-all shadow-[0_0_16px_rgba(245,158,11,0.2)] pointer-events-auto touch-manipulation"
+          >
+            <Film className="w-3.5 h-3.5 text-amber-400" />
+            <span>MOVIES VIP</span>
+          </Link>
+
           <InstallAppButton variant="navbar" />
 
           <Link 

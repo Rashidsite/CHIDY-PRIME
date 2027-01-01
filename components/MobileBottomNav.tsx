@@ -14,7 +14,9 @@ import {
   Flame,
   Search,
   ShoppingCart,
-  Phone
+  Phone,
+  Film,
+  Clapperboard
 } from 'lucide-react';
 import { useCMSTheme } from './CMSThemeProvider';
 
@@ -30,6 +32,8 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Search,
   ShoppingCart,
   Phone,
+  Film,
+  Clapperboard,
 };
 
 export default function MobileBottomNav() {
@@ -41,8 +45,17 @@ export default function MobileBottomNav() {
     return null;
   }
 
-  const liveItems = (bottomNav.items ?? []).filter((item) => item.is_live);
-  if (liveItems.length === 0) return null;
+  const rawLiveItems = (bottomNav.items ?? []).filter((item) => item.is_live);
+  if (rawLiveItems.length === 0) return null;
+
+  const hasMoviesLink = rawLiveItems.some((item) => item.url === '/movies' || item.id === 'nav-movies');
+  const liveItems = hasMoviesLink
+    ? rawLiveItems
+    : [
+        ...rawLiveItems.slice(0, Math.min(2, rawLiveItems.length)),
+        { id: 'nav-movies', label: 'Movies', icon: 'Film', url: '/movies', is_live: true, badge: 'VIP' },
+        ...rawLiveItems.slice(Math.min(2, rawLiveItems.length)),
+      ];
 
   // Style container variants
   let containerClasses = '';
@@ -71,7 +84,11 @@ export default function MobileBottomNav() {
         {liveItems.map((item) => {
           const IconComponent = ICON_MAP[item.icon] || Gamepad2;
           const targetUrl = (item.id === 'nav-chat' || item.label.toLowerCase().includes('msaada')) ? '/support' : item.url;
-          const isActive = pathname === targetUrl;
+          const isActive =
+            targetUrl === '/movies'
+              ? pathname.startsWith('/movies')
+              : pathname === targetUrl;
+          const isMoviesTab = targetUrl === '/movies' || item.id === 'nav-movies';
           const isExternal = targetUrl.startsWith('http') || targetUrl.startsWith('//');
 
           const handleClick = (e: React.MouseEvent) => {
@@ -93,7 +110,11 @@ export default function MobileBottomNav() {
               <div
                 className={`relative p-1 rounded-lg transition-transform duration-250 ${
                   isActive
-                    ? 'text-blue-400 bg-blue-600/20 scale-110'
+                    ? isMoviesTab
+                      ? 'text-amber-400 bg-amber-500/20 scale-110'
+                      : 'text-blue-400 bg-blue-600/20 scale-110'
+                    : isMoviesTab
+                    ? 'text-amber-300 group-hover:text-amber-200'
                     : 'text-slate-200 group-hover:text-white'
                 }`}
               >
@@ -108,6 +129,10 @@ export default function MobileBottomNav() {
                         <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
                       </span>
                       <span>{item.badge}</span>
+                    </span>
+                  ) : item.url === '/movies' || item.id === 'nav-movies' ? (
+                    <span className="absolute -top-1.5 -right-2 px-1.5 py-0.2 rounded-full text-[8px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 to-yellow-400 text-black shadow-sm ring-1 ring-slate-950 z-10">
+                      {item.badge}
                     </span>
                   ) : (
                     <span className="absolute -top-1.5 -right-2 px-1.5 py-0.2 rounded-full text-[8px] font-black uppercase tracking-wider bg-blue-600 text-white shadow-sm ring-1 ring-slate-950 z-10">
@@ -128,7 +153,13 @@ export default function MobileBottomNav() {
               {/* Label */}
               <span
                 className={`text-[10px] font-extrabold uppercase tracking-tight mt-0.5 truncate transition-colors ${
-                  isActive ? 'text-blue-400' : 'text-slate-200 group-hover:text-white'
+                  isActive
+                    ? isMoviesTab
+                      ? 'text-amber-400'
+                      : 'text-blue-400'
+                    : isMoviesTab
+                    ? 'text-amber-300 group-hover:text-amber-200'
+                    : 'text-slate-200 group-hover:text-white'
                 }`}
               >
                 {item.label}

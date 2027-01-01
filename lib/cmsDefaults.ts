@@ -46,6 +46,7 @@ export const DEFAULT_BOTTOM_NAV: CMSBottomNavConfig = {
   items: [
     { id: 'nav-store', label: 'Store', icon: 'Gamepad2', url: '/front', is_live: true, badge: '' },
     { id: 'nav-new-games', label: 'Games Mpya', icon: 'Flame', url: '/explore', is_live: true, badge: 'NEW' },
+    { id: 'nav-movies', label: 'Movies', icon: 'Film', url: '/movies', is_live: true, badge: 'VIP' },
     { id: 'nav-orders', label: 'Orders', icon: 'PackageCheck', url: '/orders', is_live: true, badge: '' },
     { id: 'nav-profile', label: 'Akaunti', icon: 'User', url: '/profile', is_live: true, badge: '' },
     { id: 'nav-chat', label: 'Msaada', icon: 'MessageCircle', url: '/support', is_live: true, badge: 'LIVE' },

@@ -21,7 +21,8 @@ import {
   Trophy,
   Flame,
   Bot,
-  Headphones
+  Headphones,
+  Film
 } from 'lucide-react';
 import { useAuth } from './AuthProvider';
 
@@ -50,6 +51,7 @@ export default function AdminSidebar({
     { href: '/admin/vikosi', label: '⚽ Vikosi vya eFootball', icon: Trophy },
     { href: '/admin/cms/ui', label: '🎨 UI & CMS Controls', icon: Palette },
     { href: '/admin/games', label: 'Game Catalog (CRUD)', icon: Gamepad2 },
+    { href: '/admin/movies', label: '🎬 Movies & Series', icon: Film },
     { 
       href: '/admin/orders', 
       label: 'Orders & Transactions', 
