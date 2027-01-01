@@ -199,7 +199,7 @@ export default function MoviesHubPage() {
 
   const loadMovies = useCallback(async () => {
     try {
-      const res = await fetch('/api/movies', { cache: 'no-store' });
+      const res = await fetch(`/api/movies?t=${Date.now()}`, { cache: 'no-store' });
       const data = await res.json();
       if (data?.success && Array.isArray(data.movies) && data.movies.length > 0) {
         setMovies(data.movies);

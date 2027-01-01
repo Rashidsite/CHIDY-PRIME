@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { broadcastStorefrontChange } from '@/lib/realtime-broadcast';
 import {
   DEFAULT_MOVIES_CATALOG,
   DEFAULT_MOVIES_SETTINGS,
@@ -9,21 +10,38 @@ import {
 } from '@/lib/movies';
 
 export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 const SETTINGS_KEY = 'movies_catalog_v1';
 const MOVIES_SETTINGS_KEY = 'movies_settings_v1';
 
+const NO_CACHE_HEADERS = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+  Pragma: 'no-cache',
+  Expires: '0',
+};
+
 async function readMoviesSettings(): Promise<MoviesSettings> {
   try {
     const supabase = createAdminClient();
-    const { data } = await supabase
+    const { data: siteRow } = await supabase
       .from('site_settings')
       .select('value')
       .eq('key', MOVIES_SETTINGS_KEY)
       .maybeSingle();
 
-    if (data?.value && typeof data.value === 'object') {
-      return { ...DEFAULT_MOVIES_SETTINGS, ...data.value };
+    if (siteRow?.value && typeof siteRow.value === 'object') {
+      return { ...DEFAULT_MOVIES_SETTINGS, ...siteRow.value };
+    }
+
+    const { data: storeRow } = await supabase
+      .from('store_settings')
+      .select('value')
+      .eq('key', MOVIES_SETTINGS_KEY)
+      .maybeSingle();
+
+    if (storeRow?.value && typeof storeRow.value === 'object') {
+      return { ...DEFAULT_MOVIES_SETTINGS, ...storeRow.value };
     }
   } catch {}
   return { ...DEFAULT_MOVIES_SETTINGS };
@@ -32,15 +50,37 @@ async function readMoviesSettings(): Promise<MoviesSettings> {
 async function saveMoviesSettings(settings: MoviesSettings) {
   const supabase = createAdminClient();
   const payload = { key: MOVIES_SETTINGS_KEY, value: settings };
-  const { error } = await supabase
+
+  let savedToAny = false;
+  let lastError = '';
+
+  const siteRes = await supabase
     .from('site_settings')
     .upsert(payload, { onConflict: 'key' });
-
-  if (error) {
-    throw new Error(error.message);
+  if (!siteRes.error) {
+    savedToAny = true;
+  } else {
+    lastError = siteRes.error.message;
   }
+
+  const storeRes = await supabase
+    .from('store_settings')
+    .upsert(payload, { onConflict: 'key' });
+  if (!storeRes.error) {
+    savedToAny = true;
+  } else if (!lastError) {
+    lastError = storeRes.error.message;
+  }
+
+  if (!savedToAny) {
+    throw new Error(lastError || 'Failed to save movies settings to database');
+  }
+
   try {
-    await supabase.from('store_settings').upsert(payload, { onConflict: 'key' });
+    await broadcastStorefrontChange('STORE_SETTINGS_UPDATED', {
+      key: MOVIES_SETTINGS_KEY,
+      value: settings,
+    });
   } catch {}
 }
 
@@ -85,11 +125,11 @@ export async function GET() {
       readMoviesCatalog(),
       readMoviesSettings(),
     ]);
-    return NextResponse.json({ success: true, movies, settings });
+    return NextResponse.json({ success: true, movies, settings }, { headers: NO_CACHE_HEADERS });
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: error?.message || 'Failed to load movies' },
-      { status: 500 }
+      { status: 500, headers: NO_CACHE_HEADERS }
     );
   }
 }
@@ -115,11 +155,11 @@ export async function PATCH(request: Request) {
     };
 
     await saveMoviesSettings(next);
-    return NextResponse.json({ success: true, settings: next });
+    return NextResponse.json({ success: true, settings: next }, { headers: NO_CACHE_HEADERS });
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: error?.message || 'Failed to update settings' },
-      { status: 500 }
+      { status: 500, headers: NO_CACHE_HEADERS }
     );
   }
 }

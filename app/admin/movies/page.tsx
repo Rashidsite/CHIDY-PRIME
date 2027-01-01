@@ -87,7 +87,7 @@ export default function AdminMoviesPage() {
   const loadMovies = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/admin/movies', { cache: 'no-store' });
+      const res = await fetch(`/api/admin/movies?t=${Date.now()}`, { cache: 'no-store' });
       const data = await res.json();
       if (data?.success && Array.isArray(data.movies)) {
         setMovies(data.movies);
