@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import {
@@ -31,6 +31,7 @@ import {
 import MoviePlayerModal from '@/components/MoviePlayerModal';
 import MovieCheckoutModal from '@/components/MovieCheckoutModal';
 import MoviesMaintenanceScreen from '@/components/MoviesMaintenanceScreen';
+import { useMoviesRealtime } from '@/hooks/useMoviesRealtime';
 
 export default function MovieDetailPage() {
   const params = useParams();
@@ -54,26 +55,33 @@ export default function MovieDetailPage() {
     seasonTitle?: string;
   } | null>(null);
 
+  const loadMovies = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/movies?t=${Date.now()}`, { cache: 'no-store' });
+      const data = await res.json();
+      if (data?.success && Array.isArray(data.movies) && data.movies.length > 0) {
+        setMovies(data.movies);
+      }
+      if (data?.settings && typeof data.settings === 'object') {
+        setSettings({ ...DEFAULT_MOVIES_SETTINGS, ...data.settings });
+      }
+    } catch {}
+    setLoading(false);
+  }, []);
+
   useEffect(() => {
-    async function load() {
-      try {
-        const res = await fetch(`/api/movies?t=${Date.now()}`, { cache: 'no-store' });
-        const data = await res.json();
-        if (data?.success && Array.isArray(data.movies) && data.movies.length > 0) {
-          setMovies(data.movies);
-        }
-        if (data?.settings && typeof data.settings === 'object') {
-          setSettings({ ...DEFAULT_MOVIES_SETTINGS, ...data.settings });
-        }
-      } catch {}
-      setLoading(false);
-    }
-    load();
+    loadMovies();
 
     const onUnlock = () => setUnlockTick((t) => t + 1);
     window.addEventListener('chidyprime_movie_unlocked', onUnlock);
     return () => window.removeEventListener('chidyprime_movie_unlocked', onUnlock);
+  }, [loadMovies]);
+
+  const handleSettingsChange = useCallback((next: MoviesSettings) => {
+    setSettings(next);
   }, []);
+
+  useMoviesRealtime(handleSettingsChange, loadMovies);
 
   const movie = useMemo(
     () => movies.find((m) => m.id === movieId) || null,

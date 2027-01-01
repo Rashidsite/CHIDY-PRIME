@@ -30,6 +30,7 @@ import {
 import MoviePlayerModal from '@/components/MoviePlayerModal';
 import MovieCheckoutModal from '@/components/MovieCheckoutModal';
 import MoviesMaintenanceScreen from '@/components/MoviesMaintenanceScreen';
+import { useMoviesRealtime } from '@/hooks/useMoviesRealtime';
 
 const FILTER_CHIPS = [
   { id: 'ALL', label: 'Zote' },
@@ -220,6 +221,12 @@ export default function MoviesHubPage() {
     window.addEventListener('chidyprime_movie_unlocked', onUnlock);
     return () => window.removeEventListener('chidyprime_movie_unlocked', onUnlock);
   }, [loadMovies]);
+
+  const handleSettingsChange = useCallback((next: MoviesSettings) => {
+    setSettings(next);
+  }, []);
+
+  useMoviesRealtime(handleSettingsChange, loadMovies);
 
   const featuredMovie = useMemo(() => {
     return movies.find((m) => m.is_featured) || movies[0] || null;
