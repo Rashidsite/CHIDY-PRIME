@@ -29,6 +29,11 @@ export const metadata: Metadata = {
     'pc games tanzania',
   ],
   manifest: '/manifest.json',
+  icons: {
+    icon: '/icon.png?v=13',
+    shortcut: '/icon.png?v=13',
+    apple: '/icon.png?v=13',
+  },
   alternates: {
     canonical: 'https://chidyprimetz.com',
   },
@@ -42,7 +47,7 @@ export const metadata: Metadata = {
         url: 'https://i.ibb.co/NgsBS6n3/1477df4acfe4.jpg',
         width: 1200,
         height: 630,
-        alt: 'Chidy Prime TZ Digital Store',
+        alt: 'ChidyPrime US',
       },
     ],
     locale: 'sw_TZ',
@@ -69,7 +74,9 @@ export default function RootLayout({
             __html: `try{if(sessionStorage.getItem('chidy_curtain_shown')){document.documentElement.classList.add('hide-curtain');}else if(location.pathname==='/'||location.pathname==='/front'){document.documentElement.classList.add('hide-navbars');}}catch(e){}`,
           }}
         />
-        <link rel="manifest" href="/manifest.json" />
+        <link rel="manifest" href="/manifest.json?v=13" />
+        <link rel="icon" type="image/png" href="/icon.png?v=13" />
+        <link rel="apple-touch-icon" href="/icon.png?v=13" />
         <link rel="preconnect" href="https://dykkgqyrhgjtosifkpmn.supabase.co" />
         <link rel="dns-prefetch" href="https://dykkgqyrhgjtosifkpmn.supabase.co" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
