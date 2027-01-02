@@ -1,12 +1,12 @@
 {
-  "name": "Chidy Prime Gaming",
-  "short_name": "Chidy Prime",
-  "description": "Premium Gaming Hub in Tanzania. Discover and download the best games.",
+  "name": "ChidyPrime US",
+  "short_name": "ChidyPrime US",
+  "description": "ChidyPrime US — Magemu ya Tanzania & Movies VIP. Discover and download the best games.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#040d12",
-  "theme_color": "#00f2ff",
+  "background_color": "#060913",
+  "theme_color": "#00a3dd",
   "scope": "/",
   "gcm_sender_id": "482941778795",
   "permissions": [
@@ -15,13 +15,13 @@
   "icons": [
     {
       "src": "/icon.png",
-      "sizes": "1024x1024",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
       "src": "/maskable-icon.png",
-      "sizes": "1024x1024",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     }

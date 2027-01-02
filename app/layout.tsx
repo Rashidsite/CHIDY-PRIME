@@ -13,7 +13,7 @@ import SafeErrorBoundary from '@/components/SafeErrorBoundary';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://chidyprimetz.com'),
-  title: 'Chidy Prime TZ — CHIDYPRIME x CHIDYGAMING Digital Store & Mods',
+  title: 'ChidyPrime US — Magemu ya Tanzania & Movies VIP',
   description: 'Duka rasmi la Chidy Prime & Chidy Gaming Tanzania. Pakua Maleo Bus Mods TZ (Shabiby, BM, Yutong), PC Games, PS2 Android Games na activation keys papo hapo.',
   keywords: [
     'chidy prime',
@@ -33,10 +33,10 @@ export const metadata: Metadata = {
     canonical: 'https://chidyprimetz.com',
   },
   openGraph: {
-    title: 'Chidy Prime TZ — CHIDYPRIME x CHIDYGAMING Official Digital Store',
+    title: 'ChidyPrime US — Magemu ya Tanzania & Movies VIP',
     description: 'Duka rasmi la Chidy Prime & Chidy Gaming Tanzania. Maleo Bus Mods TZ, PC & Mobile Games, automated mobile STK push.',
     url: 'https://chidyprimetz.com',
-    siteName: 'Chidy Prime TZ',
+    siteName: 'ChidyPrime US',
     images: [
       {
         url: 'https://i.ibb.co/NgsBS6n3/1477df4acfe4.jpg',
@@ -74,7 +74,7 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://dykkgqyrhgjtosifkpmn.supabase.co" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="CHIDYPRIME" />
+        <meta name="apple-mobile-web-app-title" content="ChidyPrime US" />
       </head>
       <body className="min-h-screen flex flex-col justify-between bg-black text-foreground antialiased selection:bg-emerald-500 selection:text-black pb-16 md:pb-0">
         <ContentProtectionGuard />

@@ -10,8 +10,8 @@ importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
 //   Fallback       → Return cached page if offline
 // ============================================================
 
-const CACHE_NAME = 'chidy-live-v12';
-const API_CACHE = 'chidy-api-v12';
+const CACHE_NAME = 'chidy-live-v13';
+const API_CACHE = 'chidy-api-v13';
 const STATIC_ASSETS = [
   '/manifest.json',
   '/icon.png',
