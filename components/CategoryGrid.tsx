@@ -84,10 +84,7 @@ const CategoryRow = React.memo(function CategoryRow({
   }, [catName]);
 
   return (
-    <div 
-      className="w-full space-y-2 transform-gpu"
-      style={{ contentVisibility: 'auto', containIntrinsicSize: '0 340px' }}
-    >
+    <div className="w-full space-y-2">
       {/* Category Header Bar (Ultra-Premium Gaming Shelf) */}
       <div className="relative overflow-hidden flex items-center justify-between px-3.5 py-2.5 sm:px-5 sm:py-3.5 bg-gradient-to-r from-slate-950 via-[#0a1228] to-slate-950/95 border border-blue-500/35 hover:border-blue-400/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl transition-all duration-300 before:absolute before:left-0 before:top-2.5 before:bottom-2.5 before:w-1.5 before:bg-gradient-to-b before:from-blue-400 before:via-cyan-400 before:to-indigo-500 before:rounded-r-full before:shadow-[0_0_12px_#38bdf8]">
         {/* Ambient Subtle Radial Glow */}
@@ -191,7 +188,6 @@ const CategoryRow = React.memo(function CategoryRow({
           <div 
             key={game?.id || idx} 
             className="game-card-item w-[205px] sm:w-[260px] shrink-0"
-            style={{ contain: 'layout style paint' }}
           >
             <GameCard
               game={game}
