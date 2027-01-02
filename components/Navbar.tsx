@@ -395,142 +395,56 @@ export default function Navbar({ onSearchChange, games = [], onOpenSearchModal }
     </AnimatePresence>
   );
 
+  const tickerText =
+    '🔥 Karibu CHIDYPRIME • Magemu ya Tanzania (ETS 2 Mod, Maleo Bus Mod, FTS NBC 2027) • Download papo hapo • Movies & Series VIP sasa zinapatikana! • ';
+
   return (
-    <header className="sticky top-0 z-40 w-full bg-slate-950/95 backdrop-blur-md border-b border-slate-800 transition-all shadow-md">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        
-        {/* Brand Logo - Animated Laser & Shimmer (Wazo la 3) */}
-        <Link href="/front" className="flex items-center gap-2.5 sm:gap-3 group shrink-0 pointer-events-auto">
-          {/* Animated Glowing Laser Icon Badge */}
-          <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-2xl p-[1.5px] bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-500 brand-logo-glow transition-transform duration-300 group-hover:scale-105 shrink-0">
-            <div className="w-full h-full rounded-[14px] bg-[#070a14] flex items-center justify-center relative overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
-              <Gamepad2 className="w-5 h-5 sm:w-6 sm:h-6 text-cyan-400 drop-shadow-[0_0_10px_rgba(34,211,238,0.7)] group-hover:text-white transition-colors" />
+    <header className="sticky top-0 z-40 w-full bg-[#060913] border-b border-cyan-500/40 shadow-[0_6px_24px_rgba(0,0,0,0.75)]">
+      {/* Subtle top-to-bottom cyber laser accent bar */}
+      <div className="absolute inset-x-0 bottom-0 h-[1.5px] bg-gradient-to-r from-blue-600 via-cyan-400 to-blue-600 pointer-events-none" />
+
+      {/* ── MOBILE / TABLET: UNIFIED COMMAND BANNER (Matches sketch) ── */}
+      <div className="lg:hidden px-3 pt-2 pb-2 space-y-1.5">
+        {/* Row 1: Huge edge-to-edge CHIDYPRIME wordmark */}
+        <Link href="/front" className="flex items-center gap-2.5 w-full group pointer-events-auto">
+          <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl p-[1.5px] bg-gradient-to-tr from-cyan-400 via-blue-600 to-indigo-500 brand-logo-glow shrink-0">
+            <div className="w-full h-full rounded-[10px] bg-[#070a14] flex items-center justify-center">
+              <Gamepad2 className="w-5 h-5 text-cyan-400" />
             </div>
-            {/* Live Indicator Dot */}
-            <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
+            <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 border border-slate-950" />
             </span>
           </div>
-
-          <div className="flex flex-col">
-            {/* Title Line with Shimmer */}
-            <div className="flex items-center gap-1.5 leading-none">
-              <span className="text-base sm:text-lg font-black tracking-tight text-white uppercase flex items-center">
-                CHIDY<span className="brand-text-shimmer">PRIME</span>
-              </span>
-              <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-blue-500/15 text-cyan-300 border border-cyan-500/30 shadow-[0_0_10px_rgba(6,182,212,0.15)]">
-                GAMING
-              </span>
-            </div>
-            {/* Tagline */}
-            <div className="text-[10px] text-slate-400 font-semibold tracking-wider uppercase flex items-center gap-1.5 mt-1">
-              <span>Digital Store</span>
-              <span className="text-cyan-500">•</span>
-              <span className="text-cyan-400 font-bold flex items-center gap-1">
-                Mods TZ 🇹🇿
-              </span>
-            </div>
+          <div className="flex-1 min-w-0 flex items-center justify-center">
+            <span className="w-full text-center font-black uppercase leading-none text-white tracking-[0.06em] text-[clamp(1.55rem,8.4vw,2.75rem)] whitespace-nowrap">
+              CHIDY<span className="brand-text-shimmer">PRIME</span>
+            </span>
           </div>
         </Link>
 
-        {/* Global Store Search (Desktop) */}
-        <div ref={desktopSearchRef} className="hidden lg:block flex-1 max-w-xs relative pointer-events-auto">
-          <form 
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (onOpenSearchModal) {
-                onOpenSearchModal(search);
-              } else {
-                handleSearchSubmit(e);
-              }
-            }} 
-            className="relative"
-          >
-            <input
-              type="text"
-              placeholder="Search Maleo Bus Mods, PC Games..."
-              value={search}
-              onClick={() => {
-                if (onOpenSearchModal) {
-                  onOpenSearchModal(search);
-                } else {
-                  setShowDropdown(true);
-                }
-              }}
-              onFocus={() => {
-                if (onOpenSearchModal) {
-                  onOpenSearchModal(search);
-                } else {
-                  setShowDropdown(true);
-                }
-              }}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setShowDropdown(true);
-                setActiveIndex(-1);
-                if (onSearchChange) onSearchChange(e.target.value);
-              }}
-              onKeyDown={(e) => handleKeyDown(e, matchingGames)}
-              className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 shadow-sm cursor-pointer"
-            />
-            <Search className="w-3.5 h-3.5 text-slate-300 absolute left-3 top-3" />
-          </form>
-          {showDropdown && renderSearchDropdown(matchingGames, activeIndex)}
+        {/* Row 2: Subtitle "Magemu ya Tanzania" */}
+        <div className="flex items-center justify-center gap-1.5 text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.18em] text-cyan-300 leading-none">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+          <span>Magemu ya Tanzania</span>
+          <span className="text-slate-500">•</span>
+          <span className="text-slate-300">Mods TZ 🇹🇿</span>
         </div>
 
-        {/* Action Controls (Desktop) */}
-        <div className="hidden lg:flex items-center gap-3 pointer-events-auto">
-          <Link
-            href="/movies"
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-yellow-500/15 hover:from-amber-500/30 hover:to-yellow-500/25 border border-amber-400/50 text-amber-300 text-xs font-black uppercase tracking-wider transition-all shadow-[0_0_16px_rgba(245,158,11,0.2)] pointer-events-auto touch-manipulation"
-          >
-            <Film className="w-3.5 h-3.5 text-amber-400" />
-            <span>MOVIES VIP</span>
-          </Link>
-
-          <InstallAppButton variant="navbar" />
-
-          <Link 
-            href="/orders" 
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider transition-colors pointer-events-auto touch-manipulation ${pathname === '/orders' ? 'text-blue-400 bg-blue-600/10 border border-blue-500/30' : 'text-slate-300 hover:text-white bg-slate-900 border border-slate-800'}`}
-          >
-            <PackageCheck className="w-3.5 h-3.5 text-blue-400" />
-            <span>🎮 GAMES ZANGU</span>
-          </Link>
-
-          {(user || profile) ? (
-            <div className="flex items-center gap-2">
-              <Link
-                href="/profile"
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs font-black uppercase hover:border-blue-500 transition-colors pointer-events-auto touch-manipulation"
-              >
-                <User className="w-3.5 h-3.5 text-blue-400" />
-                <span>Akaunti Yangu</span>
-              </Link>
-              <button
-                onClick={() => setShowLogoutConfirm(true)}
-                className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-red-400 hover:bg-slate-900 transition-all cursor-pointer pointer-events-auto touch-manipulation"
-                title="Sign Out"
-              >
-                <LogOut className="w-4 h-4" />
-              </button>
+        {/* Row 3: Scrolling message ticker + Search & Menu buttons */}
+        <div className="flex items-center gap-2 pt-0.5">
+          <div className="chidy-marquee-wrap flex-1 min-w-0 h-9 rounded-xl bg-slate-900/95 border border-cyan-500/35 overflow-hidden flex items-center px-2.5 shadow-inner">
+            <span className="shrink-0 mr-2 px-1.5 py-0.5 rounded bg-gradient-to-r from-amber-500 to-orange-500 text-black text-[8px] font-black uppercase tracking-wider">
+              LIVE
+            </span>
+            <div className="flex-1 min-w-0 overflow-hidden">
+              <div className="chidy-marquee-track text-[11px] font-bold text-cyan-100">
+                <span className="pr-8">{tickerText}</span>
+                <span className="pr-8" aria-hidden="true">{tickerText}</span>
+              </div>
             </div>
-          ) : (
-            <Link
-              href="/auth/login"
-              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-black uppercase tracking-wider hover:bg-blue-500 transition-colors shadow-md pointer-events-auto touch-manipulation"
-            >
-              <User className="w-3.5 h-3.5" />
-              <span>🔑 INGIA / JISAJILI</span>
-            </Link>
-          )}
-        </div>
+          </div>
 
-        {/* Mobile Action Controls — Visible ONLY on Mobile/Tablet (< 1024px) */}
-        <div className="flex lg:hidden items-center gap-2 pointer-events-auto">
-          {/* Glowing Mobile Search Button */}
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -540,24 +454,156 @@ export default function Navbar({ onSearchChange, games = [], onOpenSearchModal }
                 onSearchChange(' ');
               }
             }}
-            className="p-2.5 min-w-[44px] min-h-[44px] rounded-xl bg-blue-600/20 border border-blue-500/40 text-blue-400 hover:text-white hover:bg-blue-600 transition-all cursor-pointer pointer-events-auto touch-manipulation flex items-center justify-center shadow-[0_0_15px_rgba(37,99,235,0.25)]"
+            className="w-9 h-9 shrink-0 rounded-xl bg-blue-600/25 border border-cyan-400/50 text-cyan-300 hover:text-white hover:bg-blue-600 transition-colors cursor-pointer pointer-events-auto touch-manipulation flex items-center justify-center"
             aria-label="Tafuta Games"
             title="Tafuta Games"
           >
-            <Search className="w-5 h-5" />
+            <Search className="w-4 h-4" />
           </button>
 
-          {/* Mobile Hamburger Toggle Button */}
           <button
             onClick={(e) => {
               e.stopPropagation();
               setMobileOpen(true);
             }}
-            className="p-2.5 min-w-[44px] min-h-[44px] rounded-xl bg-slate-900 border border-slate-800 text-slate-200 hover:text-white transition-all cursor-pointer pointer-events-auto touch-manipulation flex items-center justify-center"
+            className="w-9 h-9 shrink-0 rounded-xl bg-slate-900 border border-slate-700 text-white hover:bg-slate-800 transition-colors cursor-pointer pointer-events-auto touch-manipulation flex items-center justify-center"
             aria-label="Open mobile navigation drawer"
           >
-            <Menu className="w-6 h-6 text-white" />
+            <Menu className="w-5 h-5" />
           </button>
+        </div>
+      </div>
+
+      {/* ── DESKTOP: Wide Command Header + Integrated Ticker Strip ── */}
+      <div className="hidden lg:block max-w-7xl mx-auto px-6 lg:px-8 pt-2.5 pb-2 space-y-2">
+        <div className="flex items-center justify-between gap-4">
+          {/* Brand Logo */}
+          <Link href="/front" className="flex items-center gap-3 group shrink-0 pointer-events-auto">
+            <div className="relative w-11 h-11 rounded-2xl p-[1.5px] bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-500 brand-logo-glow shrink-0">
+              <div className="w-full h-full rounded-[14px] bg-[#070a14] flex items-center justify-center relative overflow-hidden">
+                <Gamepad2 className="w-6 h-6 text-cyan-400 group-hover:text-white transition-colors" />
+              </div>
+              <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 border border-slate-950" />
+              </span>
+            </div>
+
+            <div className="flex flex-col">
+              <span className="text-2xl font-black tracking-[0.06em] text-white uppercase leading-none">
+                CHIDY<span className="brand-text-shimmer">PRIME</span>
+              </span>
+              <span className="text-[10px] text-cyan-300 font-bold tracking-[0.16em] uppercase mt-1">
+                Magemu ya Tanzania • Mods TZ 🇹🇿
+              </span>
+            </div>
+          </Link>
+
+          {/* Global Store Search (Desktop) */}
+          <div ref={desktopSearchRef} className="flex-1 max-w-sm relative pointer-events-auto">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (onOpenSearchModal) {
+                  onOpenSearchModal(search);
+                } else {
+                  handleSearchSubmit(e);
+                }
+              }}
+              className="relative"
+            >
+              <input
+                type="text"
+                placeholder="Search Maleo Bus Mods, PC Games..."
+                value={search}
+                onClick={() => {
+                  if (onOpenSearchModal) {
+                    onOpenSearchModal(search);
+                  } else {
+                    setShowDropdown(true);
+                  }
+                }}
+                onFocus={() => {
+                  if (onOpenSearchModal) {
+                    onOpenSearchModal(search);
+                  } else {
+                    setShowDropdown(true);
+                  }
+                }}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setShowDropdown(true);
+                  setActiveIndex(-1);
+                  if (onSearchChange) onSearchChange(e.target.value);
+                }}
+                onKeyDown={(e) => handleKeyDown(e, matchingGames)}
+                className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 shadow-sm cursor-pointer"
+              />
+              <Search className="w-3.5 h-3.5 text-slate-300 absolute left-3 top-2.5" />
+            </form>
+            {showDropdown && renderSearchDropdown(matchingGames, activeIndex)}
+          </div>
+
+          {/* Action Controls (Desktop) */}
+          <div className="flex items-center gap-3 pointer-events-auto">
+            <Link
+              href="/movies"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-yellow-500/15 hover:from-amber-500/30 hover:to-yellow-500/25 border border-amber-400/50 text-amber-300 text-xs font-black uppercase tracking-wider transition-all shadow-[0_0_16px_rgba(245,158,11,0.2)] pointer-events-auto touch-manipulation"
+            >
+              <Film className="w-3.5 h-3.5 text-amber-400" />
+              <span>MOVIES VIP</span>
+            </Link>
+
+            <InstallAppButton variant="navbar" />
+
+            <Link
+              href="/orders"
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider transition-colors pointer-events-auto touch-manipulation ${pathname === '/orders' ? 'text-blue-400 bg-blue-600/10 border border-blue-500/30' : 'text-slate-300 hover:text-white bg-slate-900 border border-slate-800'}`}
+            >
+              <PackageCheck className="w-3.5 h-3.5 text-blue-400" />
+              <span>🎮 GAMES ZANGU</span>
+            </Link>
+
+            {(user || profile) ? (
+              <div className="flex items-center gap-2">
+                <Link
+                  href="/profile"
+                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs font-black uppercase hover:border-blue-500 transition-colors pointer-events-auto touch-manipulation"
+                >
+                  <User className="w-3.5 h-3.5 text-blue-400" />
+                  <span>Akaunti Yangu</span>
+                </Link>
+                <button
+                  onClick={() => setShowLogoutConfirm(true)}
+                  className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-red-400 hover:bg-slate-900 transition-all cursor-pointer pointer-events-auto touch-manipulation"
+                  title="Sign Out"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              <Link
+                href="/auth/login"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-black uppercase tracking-wider hover:bg-blue-500 transition-colors shadow-md pointer-events-auto touch-manipulation"
+              >
+                <User className="w-3.5 h-3.5" />
+                <span>🔑 INGIA / JISAJILI</span>
+              </Link>
+            )}
+          </div>
+        </div>
+
+        {/* Desktop Integrated Ticker Strip */}
+        <div className="chidy-marquee-wrap w-full h-7 rounded-lg bg-slate-900/90 border border-cyan-500/25 overflow-hidden flex items-center px-2.5">
+          <span className="shrink-0 mr-2 px-1.5 py-0.5 rounded bg-gradient-to-r from-amber-500 to-orange-500 text-black text-[8px] font-black uppercase tracking-wider">
+            LIVE
+          </span>
+          <div className="flex-1 min-w-0 overflow-hidden">
+            <div className="chidy-marquee-track text-[11px] font-bold text-cyan-100">
+              <span className="pr-12">{tickerText}</span>
+              <span className="pr-12" aria-hidden="true">{tickerText}</span>
+            </div>
+          </div>
         </div>
       </div>
 

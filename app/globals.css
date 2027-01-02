@@ -274,6 +274,28 @@ body {
   }
 }
 
+/* Unified Header Marquee Ticker (Lightweight GPU-safe CSS transform) */
+@keyframes chidyMarqueeScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.chidy-marquee-track {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  width: max-content;
+  animation: chidyMarqueeScroll 22s linear infinite;
+}
+
+.chidy-marquee-wrap:hover .chidy-marquee-track {
+  animation-play-state: paused;
+}
+
 /* Avoid forcing separate GPU layers on dozens of cards (prevents black flicker on scroll) */
 .interactive-card, .game-card-accelerated {
   transform: none;
