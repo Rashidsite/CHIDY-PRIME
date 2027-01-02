@@ -754,69 +754,80 @@ export default function CheckoutModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) resetAndClose();
       }}
-      className="fixed inset-0 z-[9999] bg-black/65 backdrop-blur-[6px] flex items-center justify-center p-4 animate-in fade-in duration-200"
+      className="fixed inset-0 z-[9999] bg-[#02050d]/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200"
     >
       <AnimatePresence mode="wait">
         <motion.div
           key={step}
-          initial={{ opacity: 0, scale: 0.98 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.98 }}
-          transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-          className="bg-[#0B111E]/95 border border-slate-700/80 rounded-3xl p-6 sm:p-8 max-w-md w-full relative shadow-[0_25px_50px_-12px_rgba(0,0,0,0.8)] space-y-6 max-h-[92vh] overflow-y-auto overscroll-contain"
+          initial={{ opacity: 0, scale: 0.96, y: 8 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.96, y: 8 }}
+          transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+          className="relative overflow-hidden bg-gradient-to-b from-[#0b1329] via-[#070d1d] to-[#060a16] border border-cyan-500/35 rounded-3xl p-5 sm:p-7 max-w-md w-full shadow-[0_25px_70px_-10px_rgba(0,0,0,0.9),0_0_40px_rgba(14,165,233,0.16)] space-y-5 max-h-[92vh] overflow-y-auto overscroll-contain"
         >
+          {/* Top Vibrant Laser Accent Bar */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-500" />
+          {/* Subtle Ambient Corner Glow */}
+          <div className="pointer-events-none absolute -top-20 -right-20 w-44 h-44 rounded-full bg-cyan-500/15 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -left-20 w-44 h-44 rounded-full bg-emerald-500/10 blur-3xl" />
 
           {/* STEP 1: INPUT FORM */}
           {step === 'STEP_1_FORM' && (
             <>
-              <div className="flex items-center justify-between border-b border-slate-800/80 pb-4">
+              <div className="relative flex items-center justify-between border-b border-slate-800/80 pb-4 pt-1">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-lg shadow-blue-600/30">
-                    <Zap className="w-5 h-5 fill-white text-white" />
+                  <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-400 via-blue-600 to-indigo-600 p-[1.5px] shadow-[0_0_20px_rgba(34,211,238,0.35)] shrink-0">
+                    <div className="w-full h-full rounded-[14px] bg-[#070e20] flex items-center justify-center">
+                      <Zap className="w-5 h-5 fill-cyan-300 text-cyan-300" />
+                    </div>
                   </div>
                   <div>
-                    <h3 className="text-base font-black text-white uppercase tracking-tight">
-                      CHIDYPRIME x CHIDYGAMING
+                    <h3 className="text-sm sm:text-base font-black text-white uppercase tracking-tight leading-tight">
+                      CHIDY<span className="text-cyan-300">PRIME</span> <span className="text-emerald-400">US</span>
                     </h3>
-                    <p className="text-[10px] text-blue-400 font-bold">Malipo ya Haraka kwa Simu ({productLabel})</p>
+                    <p className="text-[10px] text-cyan-300/90 font-bold tracking-wide mt-0.5">
+                      Malipo Salama kwa Simu • {productLabel}
+                    </p>
                   </div>
                 </div>
 
                 <button
                   type="button"
                   onClick={resetAndClose}
-                  className="w-8 h-8 rounded-full bg-slate-900 border border-slate-800 text-slate-400 flex items-center justify-center hover:text-white transition-colors cursor-pointer touch-manipulation"
+                  aria-label="Funga"
+                  className="w-8 h-8 rounded-xl bg-slate-900/90 border border-slate-700/80 text-slate-300 flex items-center justify-center hover:text-white hover:border-rose-500/50 hover:bg-rose-500/15 transition-colors cursor-pointer touch-manipulation"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#111827] border border-slate-800/80 flex items-center justify-between gap-4">
-                <div className="min-w-0 flex-1">
-                  <span className="text-[9px] font-black uppercase text-blue-400 block tracking-widest">
+              {/* Polished Game Summary Card */}
+              <div className="relative p-4 rounded-2xl bg-gradient-to-r from-slate-900/95 via-[#0f1c3a] to-slate-900/95 border border-cyan-500/25 flex items-center justify-between gap-3 shadow-inner">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <span className="inline-block px-2 py-0.5 rounded-md bg-blue-500/15 border border-blue-400/30 text-[9px] font-black uppercase text-cyan-300 tracking-widest">
                     {game.category}
                   </span>
-                  <h4 className="text-xs sm:text-sm font-black text-white truncate mt-0.5">
+                  <h4 className="text-xs sm:text-sm font-black text-white truncate">
                     {game.title}
                   </h4>
-                  <span className="inline-flex items-center gap-1.5 mt-1 text-[10px] text-emerald-400 font-black uppercase">
+                  <span className="inline-flex items-center gap-1.5 text-[10px] text-emerald-400 font-extrabold uppercase">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    <span>UPATIKANAJI WA PAPO HAPO</span>
+                    <span>Upatikanaji Papo Hapo</span>
                   </span>
                 </div>
-                <div className="text-right shrink-0">
-                  <span className="text-[9px] text-slate-400 font-bold uppercase block">Bei</span>
-                  <span className="text-base sm:text-lg font-black text-emerald-400">
+                <div className="text-right shrink-0 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-400/35">
+                  <span className="text-[9px] text-emerald-300/80 font-bold uppercase block leading-none">Bei</span>
+                  <span className="text-base sm:text-lg font-black text-emerald-300 leading-tight block mt-0.5">
                     {isFree ? 'BURE' : formatCurrency(game.price)}
                   </span>
                 </div>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="relative space-y-4">
                 <div>
-                  <label className="block text-[11px] font-black uppercase text-slate-300 mb-1.5 flex items-center gap-1.5">
-                    <User className="w-3.5 h-3.5 text-blue-400" />
-                    <span>Jina Lako Kamili (Full Name)</span>
+                  <label className="block text-[11px] font-black uppercase tracking-wide text-slate-200 mb-1.5 flex items-center gap-1.5">
+                    <User className="w-3.5 h-3.5 text-cyan-400" />
+                    <span>Jina Lako Kamili</span>
                   </label>
                   <input
                     type="text"
@@ -824,13 +835,13 @@ export default function CheckoutModal({
                     placeholder="Mfano: Rashid Chidy"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className="w-full bg-[#111827] border border-slate-700/80 rounded-2xl px-4 py-3.5 text-xs text-white placeholder:text-slate-500 font-bold focus:outline-none focus:border-blue-500 transition-colors"
+                    className="w-full bg-[#060d1f] border border-slate-700/90 rounded-2xl px-4 py-3 text-xs sm:text-sm text-white placeholder:text-slate-500 font-bold focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 transition-all"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-black uppercase text-slate-300 mb-1.5 flex items-center gap-1.5">
-                    <Smartphone className="w-3.5 h-3.5 text-blue-400" />
+                  <label className="block text-[11px] font-black uppercase tracking-wide text-slate-200 mb-1.5 flex items-center gap-1.5">
+                    <Smartphone className="w-3.5 h-3.5 text-emerald-400" />
                     <span>Namba ya Simu (06XX / 07XX)</span>
                   </label>
                   <input
@@ -844,15 +855,19 @@ export default function CheckoutModal({
                       setPhone(val);
                       if (error) setError(null);
                     }}
-                    className="w-full bg-[#111827] border border-slate-700/80 rounded-2xl px-4 py-3.5 text-xs text-emerald-400 font-mono font-bold placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                    className="w-full bg-[#060d1f] border border-slate-700/90 rounded-2xl px-4 py-3 text-sm text-emerald-300 font-mono font-black tracking-wider placeholder:text-slate-500 placeholder:font-sans placeholder:tracking-normal focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/20 transition-all"
                   />
-                  <p className="text-[9px] text-slate-400 mt-1 font-medium">
-                    Andika namba yako halisi ya Vodacom, Tigo, Airtel au Halotel (tarakimu 10 kuanzia 06 au 07)
-                  </p>
+                  {/* Supported Networks Pills */}
+                  <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                    <span className="px-2 py-0.5 rounded-md bg-red-500/15 border border-red-400/30 text-red-300 text-[9px] font-black">M-Pesa</span>
+                    <span className="px-2 py-0.5 rounded-md bg-sky-500/15 border border-sky-400/30 text-sky-300 text-[9px] font-black">Mixx / Tigo</span>
+                    <span className="px-2 py-0.5 rounded-md bg-rose-500/15 border border-rose-400/30 text-rose-300 text-[9px] font-black">Airtel</span>
+                    <span className="px-2 py-0.5 rounded-md bg-orange-500/15 border border-orange-400/30 text-orange-300 text-[9px] font-black">Halotel</span>
+                  </div>
                 </div>
 
                 {error && (
-                  <div className="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-bold flex items-center gap-2">
+                  <div className="p-3 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs font-bold flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4 shrink-0 text-rose-400" />
                     <span>{error}</span>
                   </div>
@@ -861,7 +876,7 @@ export default function CheckoutModal({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-black text-xs uppercase tracking-wider transition-all shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 cursor-pointer touch-manipulation disabled:opacity-50"
+                  className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 via-cyan-500 to-blue-600 hover:brightness-110 text-white font-black text-xs sm:text-sm uppercase tracking-wider transition-all shadow-[0_10px_28px_rgba(16,185,129,0.28)] flex items-center justify-center gap-2 cursor-pointer touch-manipulation active:scale-[0.98] disabled:opacity-50"
                 >
                   {loading ? (
                     <>
@@ -881,68 +896,73 @@ export default function CheckoutModal({
 
           {/* STEP 2: PROCESSING / USSD PUSH WAIT */}
           {step === 'STEP_2_PROCESSING' && (
-            <div className="text-center space-y-5 py-2">
-              <div className="relative w-20 h-20 mx-auto flex items-center justify-center">
-                <div className="absolute inset-0 rounded-full border-4 border-blue-500/20 animate-ping" />
-                <div className="w-16 h-16 rounded-full bg-blue-600/20 border-2 border-blue-500 flex items-center justify-center text-blue-400 shadow-xl shadow-blue-500/20">
+            <div className="relative text-center space-y-5 py-2">
+              <div className="relative w-24 h-24 mx-auto flex items-center justify-center">
+                <div className="absolute inset-0 rounded-full border-2 border-cyan-400/25 animate-ping" />
+                <div className="absolute inset-2 rounded-full border border-emerald-400/35 animate-pulse" />
+                <div className="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500/25 via-blue-600/25 to-emerald-500/20 border-2 border-cyan-400/80 flex items-center justify-center text-cyan-300 shadow-[0_0_30px_rgba(34,211,238,0.35)]">
                   <Smartphone className="w-8 h-8 animate-bounce" />
                 </div>
               </div>
 
-              {/* Progress Line */}
-              <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              {/* Sleek Gradient Progress Line */}
+              <div className="w-full h-1.5 bg-slate-800/90 rounded-full overflow-hidden">
                 <motion.div
                   initial={{ x: '-100%' }}
                   animate={{ x: '100%' }}
                   transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-                  className="w-1/2 h-full bg-gradient-to-r from-blue-600 via-indigo-500 to-blue-400 rounded-full"
+                  className="w-1/2 h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-500 rounded-full"
                 />
               </div>
 
-              <div className="space-y-3 max-w-sm">
+              <div className="space-y-3 mx-auto max-w-sm">
                 <div className="flex items-center justify-center gap-2 flex-wrap">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] font-black uppercase tracking-widest">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[10px] font-black uppercase tracking-widest">
                     <Radio className="w-3 h-3 text-emerald-400 animate-pulse" />
                     <span>USSD Push Imetumwa</span>
                   </div>
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-300 text-[10px] font-black uppercase tracking-wider">
-                    <Zap className="w-3 h-3 text-amber-400 fill-amber-400 animate-bounce" />
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 text-[10px] font-black uppercase tracking-wider">
+                    <Zap className="w-3 h-3 text-amber-300 fill-amber-300" />
                     <span>Push {pushCount} ya 4</span>
                   </div>
                 </div>
 
-                <h3 className="text-xl font-black text-white uppercase tracking-tight">
-                  Weka PIN Kwenye Simu Yako
+                <h3 className="text-xl sm:text-2xl font-black text-white uppercase tracking-tight">
+                  Weka PIN Kwenye Simu
                 </h3>
 
-                {/* Clean Waiting Message */}
-                <div className="p-4 rounded-2xl bg-blue-950/40 border border-blue-500/30 text-center space-y-1.5">
+                {/* Elevated Waiting Card */}
+                <div className="p-4 rounded-2xl bg-gradient-to-b from-[#0d1c3d] to-[#09142b] border border-cyan-400/35 text-center space-y-2 shadow-inner">
                   <div className="flex items-center justify-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping" />
-                    <span className="text-lg font-black text-amber-300 tracking-wider uppercase">
+                    <span className="text-base sm:text-lg font-black text-amber-300 tracking-[0.14em] uppercase">
                       Subiria...
                     </span>
                   </div>
-                  <p className="text-xs text-slate-200 font-bold">
-                    Weka PIN kwenye simu yako (<span className="text-amber-400 font-mono">{phone}</span>) kukamilisha malipo
+                  <p className="text-xs text-slate-200 font-bold leading-relaxed">
+                    Weka PIN kwenye namba{' '}
+                    <span className="inline-block px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/35 text-amber-300 font-mono font-black">
+                      {phone}
+                    </span>{' '}
+                    kukamilisha malipo
                   </p>
                 </div>
 
-                <p className="text-[11px] text-slate-400 leading-relaxed font-medium">
-                  Ukurasa huu utajifungua kiotomatiki mara tu unapoingiza PIN yako!
+                <p className="text-[11px] text-cyan-200/75 leading-relaxed font-medium">
+                  Ukurasa utafunguka kiotomatiki mara tu unapoingiza PIN!
                 </p>
               </div>
 
-              <div className="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#111827] border border-slate-800 text-xs font-mono font-bold text-slate-300">
-                <Clock className="w-4 h-4 text-blue-400" />
-                <span>Muda uliobaki: </span>
-                <span className={countdown <= 10 ? 'text-rose-400 font-black' : 'text-blue-400 font-black'}>
+              <div className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-slate-900/95 border border-slate-700/80 text-xs font-mono font-bold text-slate-200">
+                <Clock className="w-4 h-4 text-cyan-400" />
+                <span>Muda uliobaki:</span>
+                <span className={countdown <= 10 ? 'text-rose-400 font-black' : 'text-cyan-300 font-black'}>
                   {countdown}s
                 </span>
               </div>
 
               {error && (
-                <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-bold text-left flex items-start gap-2.5 w-full">
+                <div className="p-3.5 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs font-bold text-left flex items-start gap-2.5 w-full">
                   <AlertTriangle className="w-4 h-4 shrink-0 text-rose-400 mt-0.5" />
                   <div className="flex-1 space-y-1">
                     <span>⚠️ {error}</span>
@@ -950,33 +970,33 @@ export default function CheckoutModal({
                 </div>
               )}
 
-              <div className="flex flex-col gap-2.5 w-full mt-1">
+              <div className="flex flex-col gap-2.5 w-full pt-1">
                 {pushCount < 4 && (
                   <button
                     type="button"
                     disabled={isRepushing}
                     onClick={handleManualRepush}
-                    className="w-full min-h-[44px] py-2.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500/20 via-orange-500/20 to-amber-500/20 hover:from-amber-500/30 hover:to-orange-500/30 border border-amber-500/40 text-amber-300 text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer touch-manipulation disabled:opacity-50 active:scale-[0.98]"
+                    className="w-full min-h-[46px] py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:brightness-110 text-black text-xs font-black uppercase tracking-wider transition-all shadow-[0_6px_22px_rgba(245,158,11,0.3)] flex items-center justify-center gap-2 cursor-pointer touch-manipulation disabled:opacity-50 active:scale-[0.98]"
                   >
                     {isRepushing ? (
                       <>
-                        <Loader2 className="w-4 h-4 animate-spin text-amber-300" />
-                        <span>Inatuma Push ya {pushCount + 1} Kwenye Simu...</span>
+                        <Loader2 className="w-4 h-4 animate-spin text-black" />
+                        <span>Inatuma Push ya {pushCount + 1}...</span>
                       </>
                     ) : (
                       <>
-                        <Zap className="w-4 h-4 fill-amber-300 text-amber-300 animate-pulse" />
-                        <span>Hujaona Push? Tuma Push ya {pushCount + 1}/4 Sasa</span>
+                        <Zap className="w-4 h-4 fill-black text-black" />
+                        <span>Hujaona Push? Tuma ya {pushCount + 1}/4 Sasa</span>
                       </>
                     )}
                   </button>
                 )}
 
-                <div className="flex items-center gap-2 pt-1">
+                <div className="flex items-center gap-2 pt-0.5">
                   <button
                     type="button"
                     onClick={handleRetry}
-                    className="flex-1 py-3 px-4 rounded-2xl bg-[#111827] border border-slate-700 text-slate-300 text-xs font-bold hover:text-white hover:border-slate-600 transition-colors flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation"
+                    className="flex-1 py-3 px-4 rounded-2xl bg-slate-900/90 border border-slate-700/90 text-slate-200 text-xs font-extrabold hover:text-white hover:border-cyan-400/50 transition-colors flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>JARIBU TENA</span>
