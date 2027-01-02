@@ -10,8 +10,8 @@ importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
 //   Fallback       → Return cached page if offline
 // ============================================================
 
-const CACHE_NAME = 'chidy-live-v11';
-const API_CACHE = 'chidy-api-v11';
+const CACHE_NAME = 'chidy-live-v12';
+const API_CACHE = 'chidy-api-v12';
 const STATIC_ASSETS = [
   '/manifest.json',
   '/icon.png',
@@ -86,8 +86,14 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets (CSS, images, fonts, icons): Cache-First
-  if (/\.(js|css|png|jpg|jpeg|svg|webp|gif|woff2?|ttf|ico|json)$/.test(url.pathname)) {
+  // JS/CSS bundles: Network-First so UI updates always appear immediately
+  if (/\.(js|css)$/.test(url.pathname)) {
+    event.respondWith(networkFirst(request, CACHE_NAME));
+    return;
+  }
+
+  // Static media assets (images, fonts, icons): Cache-First
+  if (/\.(png|jpg|jpeg|svg|webp|gif|woff2?|ttf|ico|json)$/.test(url.pathname)) {
     event.respondWith(cacheFirst(request, CACHE_NAME));
     return;
   }
