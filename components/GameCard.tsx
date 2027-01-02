@@ -374,13 +374,13 @@ const GameCard = React.memo(function GameCard({ game, onBuyNow, index = 0, isUnl
                 </span>
               </div>
 
-              {/* Action Button: Sleek, compact pill with exact category noun */}
+              {/* Action Button: Red when unpaid/locked, green when paid/unlocked */}
               <Link
                 href={`/games/${game.id}`}
-                className="w-full py-1.5 sm:py-2 min-h-[34px] rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-500 text-white font-black text-[10px] sm:text-[11px] uppercase tracking-wider flex items-center justify-center gap-1 shadow-md shadow-blue-600/20 border border-blue-400/30 transition-all active:scale-[0.97] touch-manipulation group/btn"
+                className="w-full py-1.5 sm:py-2 min-h-[34px] rounded-xl bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 hover:from-rose-500 hover:to-red-500 text-white font-black text-[10px] sm:text-[11px] uppercase tracking-wider flex items-center justify-center gap-1 shadow-md shadow-rose-600/25 border border-rose-400/40 transition-all active:scale-[0.97] touch-manipulation group/btn"
               >
                 <span className="relative z-10">{viewButtonText}</span>
-                <ArrowRight className="w-3 h-3 text-blue-200 group-hover/btn:translate-x-0.5 transition-transform" />
+                <ArrowRight className="w-3 h-3 text-rose-100 group-hover/btn:translate-x-0.5 transition-transform" />
               </Link>
             </div>
           )}

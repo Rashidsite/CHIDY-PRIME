@@ -366,14 +366,13 @@ body {
   display: block;
   text-decoration: none;
   isolation: isolate;
-  box-shadow: 0 0 14px rgba(234, 179, 8, 0.35), 0 0 22px rgba(239, 68, 68, 0.25);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.32), 0 0 22px rgba(37, 99, 235, 0.22);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
-  will-change: transform;
 }
 
 .animated-border-yellow-red:hover {
   transform: translateY(-1px);
-  box-shadow: 0 0 20px rgba(234, 179, 8, 0.6), 0 0 32px rgba(239, 68, 68, 0.45);
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.55), 0 0 32px rgba(37, 99, 235, 0.4);
 }
 
 .animated-border-yellow-red::before {
@@ -385,16 +384,15 @@ body {
   height: 200%;
   background: conic-gradient(
     from 0deg,
-    #ef4444 0%,
-    #eab308 25%,
-    #ef4444 50%,
-    #facc15 75%,
-    #ef4444 100%
+    #1d4ed8 0%,
+    #38bdf8 25%,
+    #2563eb 50%,
+    #60a5fa 75%,
+    #1d4ed8 100%
   );
-  animation: rotateBorderSpin 3s linear infinite;
+  animation: rotateBorderSpin 10s linear infinite;
   z-index: -1;
   pointer-events: none;
-  will-change: transform;
 }
 
 .animated-border-yellow-red-inner {

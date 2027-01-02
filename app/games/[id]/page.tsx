@@ -782,7 +782,7 @@ export default function GameDetailPage() {
                     }
                     setCheckoutOpen(true);
                   }}
-                  className={`w-full min-h-[50px] py-3.5 px-6 text-sm sm:text-base font-black uppercase tracking-wider ${getButtonClass('buy')} hover:scale-[1.01] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer touch-manipulation text-center rounded-2xl shadow-xl`}
+                  className="w-full min-h-[50px] py-3.5 px-6 text-sm sm:text-base font-black uppercase tracking-wider bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 hover:from-rose-500 hover:to-red-500 text-white border border-rose-400/50 hover:scale-[1.01] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer touch-manipulation text-center rounded-2xl shadow-xl shadow-rose-600/30"
                 >
                   <Zap className="w-5 h-5 text-amber-300 icon-spark-pulse shrink-0" />
                   <span className="relative z-10 font-black">BONYEZA HAPA KUNUNUA GAME</span>
