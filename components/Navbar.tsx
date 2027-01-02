@@ -59,15 +59,41 @@ export default function Navbar({ onSearchChange, games = [], onOpenSearchModal }
     setMounted(true);
   }, []);
 
-  // Lock body scroll when mobile drawer is open
+  // Rock-solid background scroll lock when mobile drawer is open (prevents scrolling behind drawer on mobile & Edge PWA)
   useEffect(() => {
-    if (mobileOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
+    if (!mobileOpen) return;
+    const scrollY = window.scrollY;
+    const html = document.documentElement;
+    const body = document.body;
+
+    const prevHtmlOverflow = html.style.overflow;
+    const prevHtmlOverscroll = html.style.overscrollBehavior;
+    const prevBodyOverflow = body.style.overflow;
+    const prevBodyPosition = body.style.position;
+    const prevBodyTop = body.style.top;
+    const prevBodyWidth = body.style.width;
+    const prevBodyOverscroll = body.style.overscrollBehavior;
+
+    html.style.overflow = 'hidden';
+    html.style.overscrollBehavior = 'none';
+    body.style.overflow = 'hidden';
+    body.style.position = 'fixed';
+    body.style.top = `-${scrollY}px`;
+    body.style.width = '100%';
+    body.style.overscrollBehavior = 'none';
+
     return () => {
-      document.body.style.overflow = '';
+      const prevScrollBehavior = html.style.scrollBehavior;
+      html.style.overflow = prevHtmlOverflow;
+      html.style.overscrollBehavior = prevHtmlOverscroll;
+      body.style.overflow = prevBodyOverflow;
+      body.style.position = prevBodyPosition;
+      body.style.top = prevBodyTop;
+      body.style.width = prevBodyWidth;
+      body.style.overscrollBehavior = prevBodyOverscroll;
+      html.style.scrollBehavior = 'auto';
+      window.scrollTo(0, scrollY);
+      html.style.scrollBehavior = prevScrollBehavior;
     };
   }, [mobileOpen]);
 
@@ -196,7 +222,7 @@ export default function Navbar({ onSearchChange, games = [], onOpenSearchModal }
   const drawerPortal = (
     <AnimatePresence>
       {mobileOpen && (
-        <div className="fixed inset-0 z-[9999] md:hidden pointer-events-auto">
+        <div className="fixed inset-0 z-[9999] md:hidden pointer-events-auto overscroll-none">
           {/* Dark Semi-Transparent Backdrop — Single Tap Instant Close */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -207,7 +233,9 @@ export default function Navbar({ onSearchChange, games = [], onOpenSearchModal }
               e.stopPropagation();
               setMobileOpen(false);
             }}
-            className="fixed inset-0 bg-slate-950/80 backdrop-blur-md cursor-pointer pointer-events-auto"
+            onWheel={(e) => e.preventDefault()}
+            onTouchMove={(e) => e.preventDefault()}
+            className="fixed inset-0 bg-slate-950/80 backdrop-blur-md cursor-pointer pointer-events-auto touch-none overscroll-none"
           />
 
           {/* Slide-over Drawer Panel */}
@@ -216,7 +244,7 @@ export default function Navbar({ onSearchChange, games = [], onOpenSearchModal }
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 28, stiffness: 280 }}
-            className="fixed inset-y-0 right-0 z-[10000] w-full max-w-sm bg-slate-950 border-l border-slate-800 shadow-2xl h-full flex flex-col justify-between overflow-y-auto pointer-events-auto"
+            className="fixed inset-y-0 right-0 z-[10000] w-full max-w-sm bg-slate-950 border-l border-slate-800 shadow-2xl h-full flex flex-col justify-between overflow-y-auto overscroll-contain pointer-events-auto"
           >
             <div className="p-6 space-y-6 flex-1">
 
