@@ -61,8 +61,12 @@ interface PaidOrderDetails {
   created_at?: string;
 }
 
+const SUPPORT_CACHE_KEY = 'chidyprime_support_cache_v1';
+const SUPPORT_BG_CACHE_KEY = 'chidyprime_support_bg_cache_v1';
+
 export default function SupportPage() {
   const [config, setConfig] = useState<SupportConfig>(DEFAULT_SUPPORT_CONFIG);
+  const [configLoaded, setConfigLoaded] = useState(false);
   const [bgSettings, setBgSettings] = useState<{
     enabled: boolean;
     image_url: string;
@@ -87,6 +91,25 @@ export default function SupportPage() {
   const supabase = createClient();
 
   useEffect(() => {
+    // 0. Immediately restore last verified config from localStorage (prevents flashing defaults!)
+    try {
+      const cachedSupport = localStorage.getItem(SUPPORT_CACHE_KEY);
+      if (cachedSupport) {
+        const parsed = JSON.parse(cachedSupport);
+        if (parsed && typeof parsed === 'object') {
+          setConfig({ ...DEFAULT_SUPPORT_CONFIG, ...parsed });
+          setConfigLoaded(true);
+        }
+      }
+      const cachedBg = localStorage.getItem(SUPPORT_BG_CACHE_KEY);
+      if (cachedBg) {
+        const parsedBg = JSON.parse(cachedBg);
+        if (parsedBg && typeof parsedBg === 'object') {
+          setBgSettings(parsedBg);
+        }
+      }
+    } catch {}
+
     async function loadData() {
       // 1. Load Background Settings
       try {
@@ -97,11 +120,15 @@ export default function SupportPage() {
           .maybeSingle();
 
         if (bgData?.value) {
-          setBgSettings({
+          const nextBg = {
             enabled: bgData.value.enabled ?? true,
             image_url: bgData.value.image_url || '/game_controller_bg.jpg',
             opacity: bgData.value.opacity ?? 0.45,
-          });
+          };
+          setBgSettings(nextBg);
+          try {
+            localStorage.setItem(SUPPORT_BG_CACHE_KEY, JSON.stringify(nextBg));
+          } catch {}
         }
       } catch (err) {
         console.warn('Background settings load error:', err);
@@ -116,13 +143,19 @@ export default function SupportPage() {
           .maybeSingle();
 
         if (supportData?.value) {
-          setConfig({
+          const merged = {
             ...DEFAULT_SUPPORT_CONFIG,
             ...supportData.value,
-          });
+          };
+          setConfig(merged);
+          try {
+            localStorage.setItem(SUPPORT_CACHE_KEY, JSON.stringify(merged));
+          } catch {}
         }
       } catch (err) {
         console.warn('Support config load error:', err);
+      } finally {
+        setConfigLoaded(true);
       }
 
       // 3. Check User Orders Status & Load latest purchase details
@@ -301,6 +334,27 @@ export default function SupportPage() {
   const activeVideos = (config.videos || []).filter((v) => v.is_active);
   const activeSocials = (config.social_links || []).filter((s) => s.is_active);
   const activeFeatures = (config.features || []).filter((f) => f.is_active);
+
+  if (!configLoaded) {
+    return (
+      <>
+        <BackgroundOverlay
+          imageUrl={bgSettings.image_url}
+          opacity={bgSettings.opacity}
+          enabled={bgSettings.enabled}
+        />
+        <Navbar />
+        <main className="relative z-10 min-h-screen flex items-center justify-center px-4">
+          <div className="flex flex-col items-center gap-3 text-slate-300">
+            <div className="w-10 h-10 rounded-full border-2 border-blue-500/30 border-t-blue-400 animate-spin" />
+            <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
+              Inapakia Msaada...
+            </p>
+          </div>
+        </main>
+      </>
+    );
+  }
 
   return (
     <>

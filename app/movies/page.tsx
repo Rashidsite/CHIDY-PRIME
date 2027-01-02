@@ -185,10 +185,14 @@ function MovieCarouselRow({
   );
 }
 
+const MOVIES_CACHE_KEY = 'chidyprime_movies_catalog_cache_v1';
+const MOVIES_SETTINGS_CACHE_KEY = 'chidyprime_movies_settings_cache_v1';
+
 export default function MoviesHubPage() {
-  const [movies, setMovies] = useState<MovieItem[]>(DEFAULT_MOVIES_CATALOG);
+  const [movies, setMovies] = useState<MovieItem[]>([]);
   const [settings, setSettings] = useState<MoviesSettings>(DEFAULT_MOVIES_SETTINGS);
   const [loading, setLoading] = useState(true);
+  const [hydrated, setHydrated] = useState(false);
   const [search, setSearch] = useState('');
   const [activeFilter, setActiveFilter] = useState('ALL');
   const [unlockTick, setUnlockTick] = useState(0);
@@ -202,20 +206,50 @@ export default function MoviesHubPage() {
     try {
       const res = await fetch(`/api/movies?t=${Date.now()}`, { cache: 'no-store' });
       const data = await res.json();
-      if (data?.success && Array.isArray(data.movies) && data.movies.length > 0) {
-        setMovies(data.movies);
+      if (data?.success && Array.isArray(data.movies)) {
+        const nextMovies = data.movies.length > 0 ? data.movies : DEFAULT_MOVIES_CATALOG;
+        setMovies(nextMovies);
+        try {
+          localStorage.setItem(MOVIES_CACHE_KEY, JSON.stringify(nextMovies));
+        } catch {}
       }
       if (data?.settings && typeof data.settings === 'object') {
-        setSettings({ ...DEFAULT_MOVIES_SETTINGS, ...data.settings });
+        const nextSettings = { ...DEFAULT_MOVIES_SETTINGS, ...data.settings };
+        setSettings(nextSettings);
+        try {
+          localStorage.setItem(MOVIES_SETTINGS_CACHE_KEY, JSON.stringify(nextSettings));
+        } catch {}
       }
     } catch {
-      // Keep defaults on error
+      setMovies((prev) => (prev.length > 0 ? prev : DEFAULT_MOVIES_CATALOG));
     } finally {
       setLoading(false);
+      setHydrated(true);
     }
   }, []);
 
   useEffect(() => {
+    // Restore cached real catalog & settings immediately (zero default flash!)
+    try {
+      const cachedMovies = localStorage.getItem(MOVIES_CACHE_KEY);
+      const cachedSettings = localStorage.getItem(MOVIES_SETTINGS_CACHE_KEY);
+      if (cachedMovies) {
+        const parsed = JSON.parse(cachedMovies);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setMovies(parsed);
+          setLoading(false);
+          setHydrated(true);
+        }
+      }
+      if (cachedSettings) {
+        const parsedS = JSON.parse(cachedSettings);
+        if (parsedS && typeof parsedS === 'object') {
+          setSettings({ ...DEFAULT_MOVIES_SETTINGS, ...parsedS });
+          setHydrated(true);
+        }
+      }
+    } catch {}
+
     loadMovies();
     const onUnlock = () => setUnlockTick((t) => t + 1);
     window.addEventListener('chidyprime_movie_unlocked', onUnlock);
@@ -224,6 +258,9 @@ export default function MoviesHubPage() {
 
   const handleSettingsChange = useCallback((next: MoviesSettings) => {
     setSettings(next);
+    try {
+      localStorage.setItem(MOVIES_SETTINGS_CACHE_KEY, JSON.stringify(next));
+    } catch {}
   }, []);
 
   useMoviesRealtime(handleSettingsChange, loadMovies);
@@ -259,6 +296,17 @@ export default function MoviesHubPage() {
   const freeMovies = useMemo(() => movies.filter((m) => m.is_free), [movies]);
 
   const isFiltering = activeFilter !== 'ALL' || search.trim().length > 0;
+
+  if (!hydrated) {
+    return (
+      <div className="min-h-screen bg-[#060608] text-white flex flex-col items-center justify-center gap-3">
+        <div className="w-10 h-10 rounded-full border-2 border-amber-500/30 border-t-amber-400 animate-spin" />
+        <p className="text-xs font-extrabold uppercase tracking-wider text-amber-300/80">
+          Inapakia Cinema...
+        </p>
+      </div>
+    );
+  }
 
   if (settings.maintenance_mode) {
     return <MoviesMaintenanceScreen settings={settings} />;
