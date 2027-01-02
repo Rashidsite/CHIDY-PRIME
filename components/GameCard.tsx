@@ -312,22 +312,14 @@ const GameCard = React.memo(function GameCard({ game, onBuyNow, index = 0, isUnl
         })()}
         <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A] via-[#0F172A]/10 to-transparent opacity-90 pointer-events-none" />
 
-        <div className="absolute top-3 right-3 flex items-center justify-end z-10 gap-1.5 pointer-events-none">
-          {showUnlocked ? (
+        {showUnlocked && (
+          <div className="absolute top-3 right-3 flex items-center justify-end z-10 gap-1.5 pointer-events-none">
             <span className="px-2.5 py-1 rounded-lg bg-emerald-600 text-[9px] font-black uppercase text-white border border-emerald-400 flex items-center gap-1 shadow-md">
               <CheckCircle2 className="w-3 h-3 text-white" />
               <span>{isFree ? 'FREE' : 'UNLOCKED'}</span>
             </span>
-          ) : (
-            <div className="flex items-center gap-1.5">
-              {isTopRated && <Crown className="w-3.5 h-3.5 text-amber-400" />}
-              <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-950/95 text-[10px] font-black text-amber-400 border border-slate-800 shadow-sm leading-none">
-                <Star className="w-3 h-3 fill-amber-400 text-amber-400 shrink-0" />
-                <span>{game.rating || 4.9}</span>
-              </div>
-            </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       <div className="p-2.5 sm:p-3 flex flex-col flex-1 justify-between gap-2 bg-[#0F172A]">
@@ -362,16 +354,19 @@ const GameCard = React.memo(function GameCard({ game, onBuyNow, index = 0, isUnl
             </div>
           ) : (
             <div className="space-y-1.5">
-              {/* Badges Row */}
+              {/* Badges Row: Spec badge on left, Star rating on right (keeps game image clean) */}
               <div className="flex items-center justify-between gap-1">
                 <span className="px-2 py-0.5 rounded-md bg-blue-500/10 border border-blue-500/25 text-[9px] font-black text-blue-400 uppercase tracking-wider flex items-center gap-1 min-w-0">
                   <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse shrink-0" />
                   <span className="truncate">{specBadge}</span>
                 </span>
-                <span className="px-1.5 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-[9px] font-black text-emerald-400 uppercase tracking-wider flex items-center gap-0.5 shrink-0">
-                  <ShieldCheck className="w-2.5 h-2.5 shrink-0" />
-                  <span>TESTED</span>
-                </span>
+                <div className="flex items-center gap-1 shrink-0">
+                  {isTopRated && <Crown className="w-3 h-3 text-amber-400" />}
+                  <span className="px-1.5 py-0.5 rounded-md bg-slate-950/90 border border-amber-500/30 text-[9px] font-black text-amber-400 flex items-center gap-0.5 leading-none">
+                    <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400 shrink-0" />
+                    <span>{game.rating || 4.9}</span>
+                  </span>
+                </div>
               </div>
 
               {/* Action Button: Red when unpaid/locked, green when paid/unlocked */}
