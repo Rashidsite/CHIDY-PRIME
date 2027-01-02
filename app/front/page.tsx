@@ -1038,17 +1038,18 @@ export default function FrontHubPage() {
         />
       )}
 
-      <main className="main-storefront-wrapper relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-6 md:pt-8 md:pb-8 space-y-8 sm:space-y-10">
-        {/* Style Tag to hide scrollbars cleanly */}
-        <style>{`
-          .no-scrollbar::-webkit-scrollbar {
-            display: none;
-          }
-          .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-          }
-        `}</style>
+      {/* Style Tag to hide scrollbars cleanly (kept outside space-y container so no phantom top gap is added) */}
+      <style>{`
+        .no-scrollbar::-webkit-scrollbar {
+          display: none;
+        }
+        .no-scrollbar {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+      `}</style>
+
+      <main className="main-storefront-wrapper relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-1 pb-6 md:pt-2 md:pb-8 space-y-6 sm:space-y-8">
 
         {/* Hero Slideshow Section */}
         {loading ? (
