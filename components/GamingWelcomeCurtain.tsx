@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Gamepad2, ArrowRight, Check } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 
 interface GamingWelcomeCurtainProps {
   isLoading?: boolean;
@@ -238,7 +238,7 @@ export default function GamingWelcomeCurtain({
 
           {/* Center Content */}
           <div className="relative z-10 max-w-sm w-full flex flex-col items-center text-center">
-            {/* Glowing Gaming Controller Emblem (Tanzania Flag Gradient) */}
+            {/* Glowing Ninja Emblem (Tanzania Flag Gradient Frame) */}
             <motion.div
               initial={{ scale: 0.85, opacity: 0 }}
               animate={{ scale: [1, 1.04, 1], opacity: 1 }}
@@ -248,10 +248,15 @@ export default function GamingWelcomeCurtain({
               }}
               className="relative mb-5"
             >
-              <div className="w-22 h-22 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-[#1EB53A] via-[#FCD116] to-[#00A3DD] p-[2.5px] shadow-[0_0_35px_rgba(0,163,221,0.3)] flex items-center justify-center">
-                <div className="w-full h-full bg-[#070b14] rounded-[22px] flex items-center justify-center relative overflow-hidden">
-                  <div className="absolute inset-0 bg-gradient-to-br from-[#1EB53A]/15 via-[#FCD116]/5 to-[#00A3DD]/15" />
-                  <Gamepad2 className="w-11 h-11 text-[#FCD116] drop-shadow-[0_0_16px_rgba(252,209,22,0.55)]" />
+              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-br from-[#1EB53A] via-[#FCD116] to-[#00A3DD] p-[3px] shadow-[0_0_38px_rgba(0,163,221,0.35)] flex items-center justify-center">
+                <div className="w-full h-full bg-[#070b14] rounded-[21px] overflow-hidden">
+                  <img
+                    src="/icon.png?v=13"
+                    alt="ChidyPrime US"
+                    className="w-full h-full object-cover"
+                    loading="eager"
+                    decoding="async"
+                  />
                 </div>
               </div>
             </motion.div>
