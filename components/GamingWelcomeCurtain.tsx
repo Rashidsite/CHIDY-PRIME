@@ -212,14 +212,33 @@ export default function GamingWelcomeCurtain({
             !visible ? 'pointer-events-none' : ''
           }`}
         >
-          {/* Subtle Ambient Glows (Electric Blue & Emerald) */}
-          <div className="absolute -top-32 -left-32 w-80 h-80 bg-blue-600/15 rounded-full blur-[100px] pointer-events-none" />
-          <div className="absolute -bottom-32 -right-32 w-80 h-80 bg-emerald-500/15 rounded-full blur-[100px] pointer-events-none" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-blue-950/20 via-[#060913]/90 to-[#060913] pointer-events-none" />
+          {/* Top Tanzania Flag Laser Ribbon */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-1.5 flex">
+            <div className="flex-1 bg-[#1EB53A]" />
+            <div className="w-8 bg-[#FCD116]" />
+            <div className="w-14 bg-black" />
+            <div className="w-8 bg-[#FCD116]" />
+            <div className="flex-1 bg-[#00A3DD]" />
+          </div>
+
+          {/* Bottom Tanzania Flag Laser Ribbon */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1.5 flex">
+            <div className="flex-1 bg-[#1EB53A]" />
+            <div className="w-8 bg-[#FCD116]" />
+            <div className="w-14 bg-black" />
+            <div className="w-8 bg-[#FCD116]" />
+            <div className="flex-1 bg-[#00A3DD]" />
+          </div>
+
+          {/* Subtle Ambient Glows (Tanzania Flag: Green, Gold, Blue) */}
+          <div className="absolute -top-32 -left-32 w-80 h-80 bg-[#1EB53A]/20 rounded-full blur-[110px] pointer-events-none" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 bg-[#FCD116]/[0.08] rounded-full blur-[100px] pointer-events-none" />
+          <div className="absolute -bottom-32 -right-32 w-80 h-80 bg-[#00A3DD]/20 rounded-full blur-[110px] pointer-events-none" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-slate-900/20 via-[#050811]/90 to-[#050811] pointer-events-none" />
 
           {/* Center Content */}
           <div className="relative z-10 max-w-sm w-full flex flex-col items-center text-center">
-            {/* Glowing Gaming Controller Emblem */}
+            {/* Glowing Gaming Controller Emblem (Tanzania Flag Gradient) */}
             <motion.div
               initial={{ scale: 0.85, opacity: 0 }}
               animate={{ scale: [1, 1.04, 1], opacity: 1 }}
@@ -229,28 +248,32 @@ export default function GamingWelcomeCurtain({
               }}
               className="relative mb-5"
             >
-              <div className="w-20 h-20 sm:w-22 sm:h-22 rounded-3xl bg-gradient-to-tr from-blue-600 via-cyan-400 to-emerald-400 p-[2px] shadow-2xl shadow-cyan-500/25 flex items-center justify-center">
-                <div className="w-full h-full bg-[#0a101f] rounded-[22px] flex items-center justify-center relative overflow-hidden">
-                  <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 via-transparent to-emerald-500/10" />
-                  <Gamepad2 className="w-10 h-10 text-cyan-400 drop-shadow-[0_0_15px_rgba(34,211,238,0.7)]" />
+              <div className="w-22 h-22 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-[#1EB53A] via-[#FCD116] to-[#00A3DD] p-[2.5px] shadow-[0_0_35px_rgba(0,163,221,0.3)] flex items-center justify-center">
+                <div className="w-full h-full bg-[#070b14] rounded-[22px] flex items-center justify-center relative overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-br from-[#1EB53A]/15 via-[#FCD116]/5 to-[#00A3DD]/15" />
+                  <Gamepad2 className="w-11 h-11 text-[#FCD116] drop-shadow-[0_0_16px_rgba(252,209,22,0.55)]" />
                 </div>
               </div>
             </motion.div>
 
-            {/* Brand Title: CHIDYPRIME UK + Tanzania Flag */}
+            {/* Brand Title: CHIDYPRIME US in Tanzania Flag Colors + Flag Icon */}
             <motion.div
               initial={{ y: 12, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.08, duration: 0.35 }}
-              className="flex items-center justify-center gap-2 mb-1.5 flex-wrap"
+              className="flex flex-col items-center gap-2 mb-2"
             >
-              <h1 className="text-2xl sm:text-3xl font-black text-white tracking-wider uppercase leading-none">
-                CHIDYPRIME{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-400 to-emerald-400">
-                  UK
-                </span>
-              </h1>
-              <TanzaniaFlagIcon className="w-6 h-4" />
+              <div className="flex items-center justify-center gap-2.5 flex-wrap">
+                <h1 className="text-3xl sm:text-4xl font-black tracking-[0.06em] uppercase leading-none tz-flag-text">
+                  CHIDYPRIME US
+                </h1>
+                <TanzaniaFlagIcon className="w-7 h-4.5" />
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/[0.04] border border-[#FCD116]/35 text-[10px] font-black uppercase tracking-[0.2em] text-[#FCD116]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#1EB53A]" />
+                <span>Magemu ya Tanzania</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#00A3DD]" />
+              </span>
             </motion.div>
 
             {/* Short Description */}
@@ -258,17 +281,17 @@ export default function GamingWelcomeCurtain({
               initial={{ y: 10, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.14, duration: 0.35 }}
-              className="text-xs sm:text-sm text-slate-300/90 font-medium tracking-wide max-w-xs leading-relaxed"
+              className="text-xs sm:text-sm text-slate-300/90 font-medium tracking-wide max-w-xs leading-relaxed mt-1"
             >
-              Games za aina zote zinapatikana — Mobile, PC, PS2 & Mods
+              Games za aina zote zinapatikana — Mobile, PC, PS2 &amp; Mods
             </motion.p>
 
-            {/* Circular Loading Ring -> Transforms into Green Checkmark / OPEN */}
+            {/* Circular Loading Ring (Tanzania Flag Gradient) -> Green Checkmark / OPEN */}
             <div className="relative w-28 h-28 flex items-center justify-center my-6">
               {/* Outer Ambient Glow */}
               <div
                 className={`absolute inset-1 rounded-full blur-xl transition-colors duration-500 ${
-                  isReady ? 'bg-emerald-500/35' : 'bg-cyan-500/20'
+                  isReady ? 'bg-[#1EB53A]/40' : 'bg-[#FCD116]/20'
                 }`}
               />
 
@@ -279,9 +302,9 @@ export default function GamingWelcomeCurtain({
               >
                 <defs>
                   <linearGradient id="curtainRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#22d3ee" />
-                    <stop offset="50%" stopColor="#3b82f6" />
-                    <stop offset="100%" stopColor="#10b981" />
+                    <stop offset="0%" stopColor="#1EB53A" />
+                    <stop offset="50%" stopColor="#FCD116" />
+                    <stop offset="100%" stopColor="#00A3DD" />
                   </linearGradient>
                 </defs>
                 <circle
@@ -297,8 +320,8 @@ export default function GamingWelcomeCurtain({
                   cy="50"
                   r={ringRadius}
                   fill="none"
-                  stroke={isReady ? '#10b981' : 'url(#curtainRingGrad)'}
-                  strokeWidth="6"
+                  stroke={isReady ? '#1EB53A' : 'url(#curtainRingGrad)'}
+                  strokeWidth="6.5"
                   strokeLinecap="round"
                   strokeDasharray={ringCircumference}
                   strokeDashoffset={strokeDashoffset}
@@ -308,7 +331,7 @@ export default function GamingWelcomeCurtain({
 
               {/* Spinning Highlight Arc while Loading */}
               {!isReady && (
-                <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-cyan-400/70 animate-spin pointer-events-none" />
+                <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-[#FCD116]/80 border-r-[#00A3DD]/50 animate-spin pointer-events-none" />
               )}
 
               {/* Center State: Loading % vs Green Checkmark + OPEN */}
@@ -321,8 +344,8 @@ export default function GamingWelcomeCurtain({
                     transition={{ duration: 0.35, ease: 'easeOut' }}
                     className="absolute inset-0 flex flex-col items-center justify-center z-20"
                   >
-                    <div className="w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-400/60 flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.5)]">
-                      <Check className="w-7 h-7 text-emerald-400 stroke-[3]" />
+                    <div className="w-12 h-12 rounded-full bg-[#1EB53A]/20 border-2 border-[#1EB53A] flex items-center justify-center shadow-[0_0_22px_rgba(30,181,58,0.55)]">
+                      <Check className="w-7 h-7 text-[#1EB53A] stroke-[3]" />
                     </div>
                   </motion.div>
                 ) : (
@@ -337,7 +360,7 @@ export default function GamingWelcomeCurtain({
                     <span className="text-xl font-black text-white tabular-nums leading-none">
                       {secondsLeft > 0 ? `${secondsLeft}s` : '✓'}
                     </span>
-                    <span className="text-[9px] font-bold uppercase tracking-widest text-cyan-400 mt-1">
+                    <span className="text-[9px] font-black uppercase tracking-widest text-[#FCD116] mt-1">
                       {progress}%
                     </span>
                   </motion.div>
@@ -351,14 +374,14 @@ export default function GamingWelcomeCurtain({
                 <motion.span
                   initial={{ scale: 0.85, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
-                  className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-black uppercase tracking-widest shadow-[0_0_18px_rgba(16,185,129,0.35)]"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#1EB53A]/20 border border-[#1EB53A]/60 text-emerald-300 text-xs font-black uppercase tracking-widest shadow-[0_0_18px_rgba(30,181,58,0.35)]"
                 >
                   <Check className="w-3.5 h-3.5" />
                   <span>OPEN • TAYARI</span>
                 </motion.span>
               ) : (
-                <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-900/90 border border-cyan-500/30 text-[11px] font-bold text-slate-200 tracking-wide">
-                  <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/90 border border-[#00A3DD]/40 text-[11px] font-bold text-slate-200 tracking-wide">
+                  <span className="w-2 h-2 rounded-full bg-[#FCD116] animate-pulse" />
                   <span className="tabular-nums">
                     {secondsLeft > 0
                       ? `Inafunguka ndani ya sekunde ${secondsLeft}...`
@@ -375,7 +398,7 @@ export default function GamingWelcomeCurtain({
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2 }}
               className={`text-xs font-semibold tracking-wide min-h-[18px] ${
-                isReady ? 'text-emerald-400' : 'text-cyan-300/80'
+                isReady ? 'text-[#1EB53A]' : 'text-[#00A3DD]'
               }`}
             >
               {GAMING_STATUS_STEPS[statusStep]}
@@ -389,7 +412,7 @@ export default function GamingWelcomeCurtain({
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.35 }}
                 onClick={handleSkipNow}
-                className="mt-5 inline-flex items-center gap-1.5 text-[11px] text-slate-400 hover:text-cyan-400 transition-colors py-1.5 px-3.5 rounded-full hover:bg-slate-900/70 border border-transparent hover:border-slate-800 cursor-pointer"
+                className="mt-5 inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-200 hover:text-black hover:bg-[#FCD116] transition-all py-2 px-4 rounded-full bg-slate-900/80 border border-[#FCD116]/35 cursor-pointer"
               >
                 <span>Ingia Sasa</span>
                 <ArrowRight className="w-3 h-3" />
