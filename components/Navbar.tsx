@@ -417,8 +417,8 @@ export default function Navbar({ onSearchChange, games = [], onOpenSearchModal }
             </span>
           </div>
           <div className="flex-1 min-w-0 flex items-center justify-center">
-            <span className="w-full text-center font-black uppercase leading-none text-white tracking-[0.06em] text-[clamp(1.55rem,8.4vw,2.75rem)] whitespace-nowrap">
-              CHIDY<span className="brand-text-shimmer">PRIME</span>
+            <span className="w-full text-center font-black uppercase leading-none tracking-[0.04em] text-[clamp(1.3rem,6.8vw,2.5rem)] whitespace-nowrap tz-flag-text">
+              CHIDYPRIME US
             </span>
           </div>
         </Link>
@@ -490,8 +490,8 @@ export default function Navbar({ onSearchChange, games = [], onOpenSearchModal }
             </div>
 
             <div className="flex flex-col">
-              <span className="text-2xl font-black tracking-[0.06em] text-white uppercase leading-none">
-                CHIDY<span className="brand-text-shimmer">PRIME</span>
+              <span className="text-2xl font-black tracking-[0.05em] uppercase leading-none tz-flag-text">
+                CHIDYPRIME US
               </span>
               <span className="text-[10px] text-cyan-300 font-bold tracking-[0.16em] uppercase mt-1">
                 Magemu ya Tanzania • Mods TZ 🇹🇿
