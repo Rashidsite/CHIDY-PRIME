@@ -476,19 +476,6 @@ export default function GameDetailPage() {
                     <Zap className="w-4 h-4 relative z-10" />
                   </button>
                 )}
-
-                {/* Secondary Direct WhatsApp Contact */}
-                {!squad.is_sold && (
-                  <a
-                    href={squad.redirect_url || generateWhatsAppLink('255655361060', squad.title, squad.price)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer touch-manipulation active:scale-[0.98] text-center"
-                  >
-                    <MessageSquare className="w-3.5 h-3.5" />
-                    <span>Wasiliana na Admin WhatsApp Moja kwa Moja</span>
-                  </a>
-                )}
               </div>
 
               {/* Download Links Section for Squad (if unlocked or provided) */}
