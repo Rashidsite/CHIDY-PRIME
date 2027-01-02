@@ -106,7 +106,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }
 
   return (
-    <div className="h-screen overflow-hidden flex flex-col lg:flex-row bg-[#080d19] text-foreground overscroll-none">
+    <div className="h-[100dvh] overflow-hidden flex flex-col lg:flex-row bg-[#080d19] text-foreground overscroll-none">
       
       {/* ── TOP MOBILE ADMIN HEADER (Visible ONLY on screens < 1024px) ── */}
       <header className="lg:hidden shrink-0 sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex items-center justify-between shadow-lg">
@@ -176,7 +176,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       />
 
       {/* ── Independent Scrollable Main Content Area ── */}
-      <main className="flex-1 h-screen overflow-y-auto p-6 md:p-8 w-full">
+      <main className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 md:p-8 w-full overscroll-contain">
         <div className="max-w-7xl mx-auto w-full pb-12">
           {children}
         </div>

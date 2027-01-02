@@ -50,7 +50,9 @@ const AVAILABLE_ICONS = [
   'Flame',
   'Search',
   'ShoppingCart',
-  'Phone'
+  'Phone',
+  'Film',
+  'Clapperboard'
 ];
 
 export default function AdminUICMSPage() {

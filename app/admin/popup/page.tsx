@@ -36,7 +36,7 @@ const DEFAULT_CONFIG: PopupConfig = {
   title: 'TANGAZO LA GAME',
   message: 'Cheza game mpya kwa kubonyeza hapa chini!',
   btn_text: 'FUNGUA HAPA',
-  btn_link: 'https://chidyprimetz.com/games',
+  btn_link: 'https://chidyprimetz.com/front',
   icon: '🎮',
   badge: 'HOT GAME',
   delay_seconds: 3,

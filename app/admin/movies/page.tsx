@@ -443,15 +443,15 @@ export default function AdminMoviesPage() {
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         {[
-          { label: 'Jumla', val: stats.total, color: 'text-white' },
-          { label: 'Single', val: stats.single, color: 'text-amber-300' },
-          { label: 'Series', val: stats.series, color: 'text-yellow-300' },
-          { label: 'Bure', val: stats.free, color: 'text-emerald-300' },
-          { label: 'Za Kulipia', val: stats.paid, color: 'text-amber-400' },
+          { label: 'Jumla', val: stats.total, color: 'text-white', span: 'col-span-2 sm:col-span-1' },
+          { label: 'Single', val: stats.single, color: 'text-amber-300', span: '' },
+          { label: 'Series', val: stats.series, color: 'text-yellow-300', span: '' },
+          { label: 'Bure', val: stats.free, color: 'text-emerald-300', span: '' },
+          { label: 'Za Kulipia', val: stats.paid, color: 'text-amber-400', span: '' },
         ].map((s) => (
           <div
             key={s.label}
-            className="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 text-center"
+            className={`rounded-2xl bg-slate-900/90 border border-slate-800 p-4 text-center ${s.span}`}
           >
             <div className={`text-2xl font-black ${s.color}`}>{s.val}</div>
             <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">
@@ -594,8 +594,8 @@ export default function AdminMoviesPage() {
 
       {/* ── ADD / EDIT MODAL ── */}
       {editing && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md">
-          <div className="w-full max-w-3xl max-h-[92vh] flex flex-col rounded-3xl bg-[#0c101a] border border-amber-500/35 shadow-2xl overflow-hidden">
+        <div className="fixed inset-0 z-[999] flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md overscroll-contain">
+          <div className="w-full max-w-3xl max-h-[92dvh] flex flex-col rounded-3xl bg-[#0c101a] border border-amber-500/35 shadow-2xl overflow-hidden">
             {/* Modal Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 shrink-0">
               <div>
@@ -615,7 +615,7 @@ export default function AdminMoviesPage() {
             </div>
 
             {/* Modal Form Body */}
-            <form onSubmit={handleSave} className="flex-1 overflow-y-auto p-6 space-y-6">
+            <form onSubmit={handleSave} className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-6">
               {/* Type Selector */}
               <div className="grid grid-cols-2 gap-3">
                 {[
@@ -932,9 +932,9 @@ export default function AdminMoviesPage() {
                             {(editing.series_packages || []).map((pkg, pIdx) => (
                               <div
                                 key={pkg.id || pIdx}
-                                className="grid grid-cols-12 gap-2 items-center rounded-xl bg-slate-950 border border-amber-500/25 p-2.5"
+                                className="grid grid-cols-2 sm:grid-cols-12 gap-2 items-end rounded-xl bg-slate-950 border border-amber-500/25 p-2.5"
                               >
-                                <div className="col-span-3">
+                                <div className="col-span-1 sm:col-span-3">
                                   <label className="text-[9px] font-bold text-slate-400 block">Vipande</label>
                                   <input
                                     type="number"
@@ -943,10 +943,10 @@ export default function AdminMoviesPage() {
                                     onChange={(e) =>
                                       updatePackage(pIdx, { episodes_count: Math.max(1, Number(e.target.value)) })
                                     }
-                                    className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-white"
+                                    className="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-white"
                                   />
                                 </div>
-                                <div className="col-span-4">
+                                <div className="col-span-1 sm:col-span-4">
                                   <label className="text-[9px] font-bold text-amber-300 block">Bei (TSh)</label>
                                   <input
                                     type="number"
@@ -955,27 +955,28 @@ export default function AdminMoviesPage() {
                                     onChange={(e) =>
                                       updatePackage(pIdx, { price: Math.max(0, Number(e.target.value)) })
                                     }
-                                    className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-amber-500/40 text-xs font-bold text-amber-200"
+                                    className="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-amber-500/40 text-xs font-bold text-amber-200"
                                   />
                                 </div>
-                                <div className="col-span-4">
+                                <div className="col-span-2 sm:col-span-4">
                                   <label className="text-[9px] font-bold text-slate-400 block">Jina (Hiari)</label>
                                   <input
                                     type="text"
                                     value={pkg.label || ''}
                                     onChange={(e) => updatePackage(pIdx, { label: e.target.value })}
                                     placeholder="Mf. Kifurushi cha Kati"
-                                    className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-white"
+                                    className="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-white"
                                   />
                                 </div>
-                                <div className="col-span-1 flex justify-end pt-3">
+                                <div className="col-span-2 sm:col-span-1 flex justify-end">
                                   <button
                                     type="button"
                                     onClick={() => removePackage(pIdx)}
-                                    className="p-1.5 rounded-lg bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 cursor-pointer"
+                                    className="inline-flex items-center gap-1 p-1.5 rounded-lg bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 cursor-pointer text-[10px] font-bold"
                                     title="Futa kifurushi"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
+                                    <span className="sm:hidden">Futa</span>
                                   </button>
                                 </div>
                               </div>

@@ -156,7 +156,7 @@ export default function AdminSidebar({
   return (
     <>
       {/* ── Desktop Sticky Fixed Sidebar (lg:flex) ── */}
-      <aside className="hidden lg:flex w-64 shrink-0 h-screen sticky top-0 flex-col justify-between p-4 border-r border-slate-800/80 overflow-y-auto bg-slate-900 z-30">
+      <aside className="hidden lg:flex w-64 shrink-0 h-[100dvh] sticky top-0 flex-col justify-between p-4 border-r border-slate-800/80 overflow-y-auto overscroll-contain bg-slate-900 z-30">
         {sidebarContent}
       </aside>
 
