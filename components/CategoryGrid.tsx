@@ -87,32 +87,32 @@ const CategoryRow = React.memo(function CategoryRow({
     <div className="w-full space-y-2">
       {/* Category Header Bar (Ultra-Premium Gaming Shelf) */}
       <div className="relative overflow-hidden flex items-center justify-between px-3.5 py-2.5 sm:px-5 sm:py-3.5 bg-gradient-to-r from-slate-950 via-[#0a1228] to-slate-950 border border-blue-500/35 hover:border-blue-400/60 rounded-2xl shadow-[0_8px_24px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] transition-colors duration-300 before:absolute before:left-0 before:top-2.5 before:bottom-2.5 before:w-1.5 before:bg-gradient-to-b before:from-blue-400 before:via-cyan-400 before:to-indigo-500 before:rounded-r-full before:shadow-[0_0_10px_#38bdf8]">
-        {/* Ambient Subtle Radial Glow */}
-        <div className="absolute -left-10 -top-10 w-40 h-40 bg-blue-500/15 rounded-full blur-2xl pointer-events-none" />
+        {/* Subtle left accent tint (no heavy blur filter for silky scroll) */}
+        <div className="absolute inset-y-0 left-0 w-36 bg-gradient-to-r from-blue-600/15 to-transparent pointer-events-none" />
 
         {/* Left: Icon + Title + Count */}
         <div className="relative z-10 flex items-center gap-3 sm:gap-3.5 min-w-0 pl-1">
           <div
-            className={`relative w-9 h-9 sm:w-11 sm:h-11 rounded-xl p-[1.5px] shadow-[0_0_16px_rgba(37,99,235,0.5)] shrink-0 flex items-center justify-center ${
+            className={`relative w-9 h-9 sm:w-11 sm:h-11 rounded-xl p-[1.5px] shadow-md shrink-0 flex items-center justify-center ${
               isSquad 
                 ? 'bg-gradient-to-br from-amber-400 via-yellow-500 to-indigo-600' 
                 : 'bg-gradient-to-br from-blue-400 via-indigo-500 to-cyan-400'
             }`}
           >
-            <div className="w-full h-full rounded-[10px] bg-slate-950/90 flex items-center justify-center backdrop-blur-sm">
+            <div className="w-full h-full rounded-[10px] bg-slate-950 flex items-center justify-center">
               {isSquad ? (
-                <Trophy className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 drop-shadow-[0_0_6px_rgba(251,191,36,0.8)]" />
+                <Trophy className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400" />
               ) : (
-                <Gamepad2 className="w-4 h-4 sm:w-5 sm:h-5 text-cyan-300 drop-shadow-[0_0_6px_rgba(34,211,238,0.8)]" />
+                <Gamepad2 className="w-4 h-4 sm:w-5 sm:h-5 text-cyan-300" />
               )}
             </div>
           </div>
           <div className="min-w-0">
-            <h2 className="text-xs sm:text-base font-black text-white tracking-wider uppercase leading-snug truncate drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+            <h2 className="text-xs sm:text-base font-black text-white tracking-wider uppercase leading-snug truncate">
               {catName}
             </h2>
             <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse shrink-0" />
+              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0" />
               <p className="text-[10px] sm:text-xs text-cyan-300/90 font-bold truncate">
                 {category.description ||
                   `${totalCount} ${

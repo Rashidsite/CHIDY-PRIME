@@ -357,7 +357,7 @@ const GameCard = React.memo(function GameCard({ game, onBuyNow, index = 0, isUnl
               {/* Badges Row: Spec badge on left, Star rating on right (keeps game image clean) */}
               <div className="flex items-center justify-between gap-1">
                 <span className="px-2 py-0.5 rounded-md bg-blue-500/10 border border-blue-500/25 text-[9px] font-black text-blue-400 uppercase tracking-wider flex items-center gap-1 min-w-0">
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse shrink-0" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-400 shrink-0" />
                   <span className="truncate">{specBadge}</span>
                 </span>
                 <div className="flex items-center gap-1 shrink-0">
