@@ -204,21 +204,18 @@ body {
   position: relative !important;
   overflow: hidden !important;
   animation: neonPulseGlowBlue 2.2s ease-in-out infinite;
-  will-change: box-shadow, border-color;
 }
 
 .btn-gaming-glow-cyan {
   position: relative !important;
   overflow: hidden !important;
   animation: neonPulseGlowCyan 2.2s ease-in-out infinite;
-  will-change: box-shadow, border-color;
 }
 
 .btn-gaming-glow-emerald {
   position: relative !important;
   overflow: hidden !important;
   animation: neonPulseGlowEmerald 2.2s ease-in-out infinite;
-  will-change: box-shadow, border-color;
 }
 
 .btn-gaming-glow::after,
@@ -277,11 +274,9 @@ body {
   }
 }
 
-/* Hardware-accelerated cards and modals */
+/* Avoid forcing separate GPU layers on dozens of cards (prevents black flicker on scroll) */
 .interactive-card, .game-card-accelerated {
-  transform: translateZ(0);
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
+  transform: none;
 }
 
 /* ═════════════════════════════════════════════════════════════════════

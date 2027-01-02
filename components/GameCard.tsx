@@ -277,9 +277,9 @@ const GameCard = React.memo(function GameCard({ game, onBuyNow, index = 0, isUnl
 
   return (
     <div
-      className={`group relative flex flex-col rounded-2xl overflow-hidden bg-[#0F172A] border transform-gpu ${
+      className={`group relative flex flex-col rounded-2xl overflow-hidden bg-[#0F172A] border ${
         showUnlocked ? 'border-emerald-500/50 hover:border-emerald-400' : 'border-slate-800/80 hover:border-blue-600/60'
-      } shadow-xl transition-all duration-200 interactive-card game-card-accelerated`}
+      } shadow-xl transition-colors duration-200`}
     >
       <div 
         onClick={() => router.push(`/games/${game.id}`)}
@@ -321,7 +321,7 @@ const GameCard = React.memo(function GameCard({ game, onBuyNow, index = 0, isUnl
           ) : (
             <div className="flex items-center gap-1.5">
               {isTopRated && <Crown className="w-3.5 h-3.5 text-amber-400" />}
-              <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-950/90 text-[10px] font-black text-amber-400 border border-slate-800 shadow-sm leading-none backdrop-blur-md">
+              <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-950/95 text-[10px] font-black text-amber-400 border border-slate-800 shadow-sm leading-none">
                 <Star className="w-3 h-3 fill-amber-400 text-amber-400 shrink-0" />
                 <span>{game.rating || 4.9}</span>
               </div>
