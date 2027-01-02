@@ -7,7 +7,6 @@ import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  Gamepad2, 
   Search, 
   User, 
   Menu, 
@@ -224,9 +223,13 @@ export default function Navbar({ onSearchChange, games = [], onOpenSearchModal }
               {/* 1. Drawer Header */}
               <div className="flex items-center justify-between pb-5 border-b border-slate-800">
                 <div className="flex items-center gap-3">
-                  <div className="relative w-10 h-10 rounded-2xl p-[1.5px] bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-500 brand-logo-glow shrink-0">
-                    <div className="w-full h-full rounded-[14px] bg-[#070a14] flex items-center justify-center">
-                      <Gamepad2 className="w-5 h-5 text-cyan-400 drop-shadow-[0_0_8px_rgba(34,211,238,0.6)]" />
+                  <div className="relative w-10 h-10 rounded-2xl p-[1.5px] bg-gradient-to-tr from-[#1EB53A] via-[#FCD116] to-[#00A3DD] brand-logo-glow shrink-0">
+                    <div className="w-full h-full rounded-[14px] bg-[#070a14] overflow-hidden">
+                      <img
+                        src="/icon.png?v=13"
+                        alt="ChidyPrime US"
+                        className="w-full h-full object-cover"
+                      />
                     </div>
                   </div>
                   <div>
@@ -407,9 +410,13 @@ export default function Navbar({ onSearchChange, games = [], onOpenSearchModal }
       <div className="lg:hidden px-3 pt-2 pb-2 space-y-1.5">
         {/* Row 1: Huge edge-to-edge CHIDYPRIME wordmark */}
         <Link href="/front" className="flex items-center gap-2.5 w-full group pointer-events-auto">
-          <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl p-[1.5px] bg-gradient-to-tr from-cyan-400 via-blue-600 to-indigo-500 brand-logo-glow shrink-0">
-            <div className="w-full h-full rounded-[10px] bg-[#070a14] flex items-center justify-center">
-              <Gamepad2 className="w-5 h-5 text-cyan-400" />
+          <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl p-[1.5px] bg-gradient-to-tr from-[#1EB53A] via-[#FCD116] to-[#00A3DD] brand-logo-glow shrink-0">
+            <div className="w-full h-full rounded-[10px] bg-[#070a14] overflow-hidden">
+              <img
+                src="/icon.png?v=13"
+                alt="ChidyPrime US"
+                className="w-full h-full object-cover"
+              />
             </div>
             <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
@@ -479,9 +486,13 @@ export default function Navbar({ onSearchChange, games = [], onOpenSearchModal }
         <div className="flex items-center justify-between gap-4">
           {/* Brand Logo */}
           <Link href="/front" className="flex items-center gap-3 group shrink-0 pointer-events-auto">
-            <div className="relative w-11 h-11 rounded-2xl p-[1.5px] bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-500 brand-logo-glow shrink-0">
-              <div className="w-full h-full rounded-[14px] bg-[#070a14] flex items-center justify-center relative overflow-hidden">
-                <Gamepad2 className="w-6 h-6 text-cyan-400 group-hover:text-white transition-colors" />
+            <div className="relative w-11 h-11 rounded-2xl p-[1.5px] bg-gradient-to-tr from-[#1EB53A] via-[#FCD116] to-[#00A3DD] brand-logo-glow shrink-0">
+              <div className="w-full h-full rounded-[14px] bg-[#070a14] overflow-hidden">
+                <img
+                  src="/icon.png?v=13"
+                  alt="ChidyPrime US"
+                  className="w-full h-full object-cover"
+                />
               </div>
               <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
