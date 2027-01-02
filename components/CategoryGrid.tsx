@@ -85,7 +85,7 @@ const CategoryRow = React.memo(function CategoryRow({
 
   return (
     <div 
-      className="w-full space-y-3.5 transform-gpu"
+      className="w-full space-y-2 transform-gpu"
       style={{ contentVisibility: 'auto', containIntrinsicSize: '0 340px' }}
     >
       {/* Category Header Bar (Ultra-Premium Gaming Shelf) */}
@@ -301,7 +301,7 @@ export default function CategoryGrid({
   }
 
   return (
-    <section id="category-vault-section" className="w-full space-y-8 sm:space-y-10 relative z-10 scroll-mt-24">
+    <section id="category-vault-section" className="w-full space-y-3 sm:space-y-4 relative z-10 scroll-mt-24">
       {categoryGroups.map(({ category, games: catGames }) => (
         <CategoryRow
           key={category.id || category.name}

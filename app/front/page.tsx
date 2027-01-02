@@ -1049,7 +1049,7 @@ export default function FrontHubPage() {
         }
       `}</style>
 
-      <main className="main-storefront-wrapper relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-1 pb-6 md:pt-2 md:pb-8 space-y-6 sm:space-y-8">
+      <main className="main-storefront-wrapper relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-1 pb-6 md:pt-2 md:pb-8 space-y-3 sm:space-y-4">
 
         {/* Hero Slideshow Section */}
         {loading ? (
@@ -1066,7 +1066,7 @@ export default function FrontHubPage() {
           <HorizontalCarouselSkeleton />
         ) : (
           trendingConfig.enabled && trendingGames.length > 0 && (
-            <section className="w-full space-y-4 sm:space-y-6">
+            <section className="w-full space-y-2 sm:space-y-2.5">
               <div 
                 className="relative overflow-hidden flex items-center justify-between px-3.5 py-2.5 sm:px-5 sm:py-3.5 bg-gradient-to-r from-slate-950 via-[#190d07] to-slate-950/95 border border-orange-500/35 hover:border-orange-400/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl transition-all duration-300 before:absolute before:left-0 before:top-2.5 before:bottom-2.5 before:w-1.5 before:bg-gradient-to-b before:from-amber-400 before:via-orange-500 before:to-red-500 before:rounded-r-full before:shadow-[0_0_12px_#f97316]"
               >
